@@ -1,0 +1,253 @@
+#!/usr/bin/env node
+'use strict';
+
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const crypto = require('node:crypto');
+const { svgMap } = require('./terrain');
+
+const ROOT = path.resolve(__dirname, '..', 'pumpkin-server');
+const PUBLIC = path.join(__dirname, 'public');
+const CONFIG = path.join(ROOT, 'pumpkin.toml');
+const MAP_DATA = path.join(ROOT, 'plugins', 'data', 'map-bridge');
+const HOST = '127.0.0.1';
+const PORT = Number(process.env.DASHBOARD_PORT || 4173);
+const TERRAIN_CACHE = path.join(__dirname, 'cache', 'terrain');
+const ACTIVE_SNAPSHOT_FILE = path.join(TERRAIN_CACHE, 'active.json');
+let child = null;
+let stopping = false;
+let output = [];
+let activeSnapshot = null;
+let snapshotProcess = null;
+let lastSnapshotAttempt = 0;
+function isManagedSnapshot(dir) {
+  const resolved = path.resolve(dir || '');
+  return path.dirname(resolved) === TERRAIN_CACHE && path.basename(resolved).startsWith('snapshot-');
+}
+
+try {
+  const saved = JSON.parse(fs.readFileSync(ACTIVE_SNAPSHOT_FILE, 'utf8'));
+  if (saved.worldPath === path.join(saved.rootDir, saved.worldName) && isManagedSnapshot(saved.rootDir) && fs.existsSync(saved.worldPath)) activeSnapshot = saved;
+} catch {}
+
+function readConfig() { return fs.readFileSync(CONFIG, 'utf8'); }
+function scalar(doc, section, key) {
+  const lines = doc.split(/\r?\n/);
+  let active = section === '';
+  for (const line of lines) {
+    const header = line.match(/^\s*\[([^\]]+)\]\s*$/);
+    if (header) { active = header[1] === section; continue; }
+    if (!active) continue;
+    const match = line.match(new RegExp('^\\s*' + key + '\\s*=\\s*(.*?)\\s*(?:#.*)?$'));
+    if (match) return match[1].replace(/^"|"$/g, '');
+  }
+  return '';
+}
+function setValue(doc, section, key, value) {
+  const lines = doc.split(/\r?\n/);
+  let active = section === '';
+  for (let i = 0; i < lines.length; i++) {
+    const header = lines[i].match(/^\s*\[([^\]]+)\]\s*$/);
+    if (header) { active = header[1] === section; continue; }
+    if (active && new RegExp('^\\s*' + key + '\\s*=').test(lines[i])) {
+      lines[i] = `${key} = ${value}`;
+      return lines.join('\n');
+    }
+  }
+  throw new Error(`Setting ${section}.${key} was not found`);
+}
+function writeConfig(doc) { fs.writeFileSync(CONFIG, doc, { mode: 0o600 }); }
+function addLog(data) {
+  output.push(...String(data).split(/\r?\n/).filter(Boolean));
+  if (output.length > 300) output = output.slice(-300);
+}
+function send(res, status, data) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(data));
+}
+function jsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    req.on('data', chunk => { body += chunk; if (body.length > 16384) reject(new Error('Request too large')); });
+    req.on('end', () => { try { resolve(JSON.parse(body || '{}')); } catch { reject(new Error('Invalid JSON')); } });
+    req.on('error', reject);
+  });
+}
+function isRunning() { return Boolean(child && child.exitCode === null && !child.killed); }
+function snapshot() {
+  const doc = readConfig();
+  let version, javaVersion, protocol;
+  try {
+    const log = fs.readFileSync(path.join(ROOT, 'logs', 'latest.log'), 'utf8');
+    const build = log.match(/Starting Pumpkin (\S+).*?Java Minecraft \(Protocol (\d+)\)/);
+    if (build) {
+      version = build[1];
+      javaVersion = version.match(/\+([\d.]+)-/)?.[1];
+      protocol = build[2];
+    }
+  } catch {}
+  return {
+    running: isRunning(), version, javaVersion, protocol,
+    world: scalar(doc, '', 'default_level_name'), seed: scalar(doc, '', 'seed'),
+    motd: scalar(doc, 'networking.java', 'motd'),
+    players: [], logs: output.slice(-120),
+    config: {
+      difficulty: scalar(doc, '', 'default_difficulty'), gamemode: scalar(doc, '', 'default_gamemode'),
+      hardcore: scalar(doc, '', 'hardcore') === 'true', allow_nether: scalar(doc, '', 'allow_nether') === 'true',
+      allow_end: scalar(doc, '', 'allow_end') === 'true', view_distance: Number(scalar(doc, 'networking.java', 'view_distance')) || 10,
+      simulation_distance: Number(scalar(doc, 'networking.java', 'simulation_distance')) || 10,
+    },
+    plugins: fs.readdirSync(path.join(ROOT, 'plugins')).filter(name => name.endsWith('.wasm')),
+  };
+}
+function worldStamp(worldPath) {
+  const entries = [];
+  const dimensions = path.join(worldPath, 'dimensions', 'minecraft');
+  for (const dimension of ['overworld', 'the_nether', 'the_end']) {
+    for (const folder of ['region', 'entities']) {
+      const dir = path.join(dimensions, dimension, folder);
+      let files; try { files = fs.readdirSync(dir); } catch { continue; }
+      for (const name of files.sort()) {
+        if (!/\.pump$|\.mca$|\.linear$/.test(name)) continue;
+        try { const s = fs.statSync(path.join(dir, name)); entries.push(`${dimension}/${folder}/${name}:${s.size}:${s.mtimeMs}`); } catch {}
+      }
+    }
+  }
+  return crypto.createHash('sha1').update(entries.join('\n')).digest('hex');
+}
+function ensureTerrainSnapshot(worldName) {
+  if (!/^[a-zA-Z0-9_-]{1,32}$/.test(worldName)) return;
+  const worldPath = path.join(ROOT, worldName);
+  let stamp; try { stamp = worldStamp(worldPath); } catch { return; }
+  if (activeSnapshot?.worldName === worldName && activeSnapshot.sourceStamp === stamp) return;
+  if (snapshotProcess || Date.now() - lastSnapshotAttempt < 10000) return;
+  lastSnapshotAttempt = Date.now();
+  fs.mkdirSync(TERRAIN_CACHE, { recursive: true });
+  const id = `snapshot-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+  const rootDir = path.join(TERRAIN_CACHE, id);
+  snapshotProcess = spawn(process.execPath, [
+    path.join(__dirname, 'snapshot-world.js'), worldPath, CONFIG, path.join(ROOT, 'pumpkin'), rootDir, worldName, stamp,
+  ], { cwd: ROOT, stdio: 'ignore' });
+  const processRef = snapshotProcess;
+  processRef.on('error', () => { if (snapshotProcess === processRef) snapshotProcess = null; });
+  processRef.on('exit', code => {
+    if (snapshotProcess !== processRef) return;
+    snapshotProcess = null;
+    if (code !== 0 || !fs.existsSync(path.join(rootDir, 'READY.json'))) return;
+    const previous = activeSnapshot;
+    activeSnapshot = { id, rootDir, worldPath: path.join(rootDir, worldName), worldName, sourceStamp: stamp };
+    try { fs.writeFileSync(ACTIVE_SNAPSHOT_FILE, JSON.stringify(activeSnapshot), { mode: 0o600 }); } catch {}
+    if (previous?.rootDir !== rootDir && isManagedSnapshot(previous?.rootDir)) {
+      try { fs.rmSync(previous.rootDir, { recursive: true, force: true }); } catch {}
+    }
+  });
+}
+function runServer() {
+  if (isRunning()) return;
+  output = [];
+  stopping = false;
+  child = spawn(path.join(ROOT, 'pumpkin'), [], { cwd: ROOT, stdio: ['pipe', 'pipe', 'pipe'] });
+  child.stdout.on('data', addLog);
+  child.stderr.on('data', addLog);
+  child.on('error', err => addLog(`Could not start server: ${err.message}`));
+  child.on('exit', (code, signal) => {
+    addLog(`Server stopped (${signal || `exit ${code}`})`);
+    child = null;
+    stopping = false;
+  });
+}
+function stopServer() {
+  if (!isRunning() || stopping) return;
+  stopping = true;
+  try { child.stdin.write('stop\n'); } catch {}
+  setTimeout(() => { if (isRunning() && stopping) child.kill('SIGINT'); }, 8000).unref();
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${HOST}:${PORT}`);
+  if (req.method !== 'GET' && req.headers.origin && req.headers.origin !== `http://${HOST}:${PORT}`) return send(res, 403, { error: 'Cross-origin request refused' });
+  try {
+    if (url.pathname === '/api/status' && req.method === 'GET') return send(res, 200, snapshot());
+    if (url.pathname === '/api/map' && req.method === 'GET') {
+      const installed = fs.existsSync(path.join(ROOT, 'plugins', 'map-bridge.wasm'));
+      if (!installed || !isRunning()) return send(res, 200, { installed, running: isRunning(), available: false, worlds: [], players: [] });
+      const worldName = scalar(readConfig(), '', 'default_level_name');
+      ensureTerrainSnapshot(worldName);
+      fs.mkdirSync(MAP_DATA, { recursive: true });
+      const request = { version: 1, request: crypto.randomUUID(), expires_at_ms: Date.now() + 5000, refresh_hz: 2 };
+      fs.writeFileSync(path.join(MAP_DATA, 'request.json'), JSON.stringify(request), { mode: 0o600 });
+      let live = null;
+      try { live = JSON.parse(fs.readFileSync(path.join(MAP_DATA, 'live.json'), 'utf8')); } catch {}
+      const fresh = live && live.version === 1 && Date.now() - live.updated_at_ms < 5000;
+      return send(res, 200, { installed, running: true, available: Boolean(fresh), worlds: fresh ? live.worlds : [], players: fresh ? live.players : [], updated_at_ms: fresh ? live.updated_at_ms : null, terrain_revision: activeSnapshot?.worldName === worldName ? activeSnapshot.id : 'pending' });
+    }
+    if (url.pathname === '/api/terrain-map.svg' && req.method === 'GET') {
+      const world = scalar(readConfig(), '', 'default_level_name');
+      const dimension = (url.searchParams.get('dimension') || 'overworld').replace(/^minecraft:/, '');
+      const bx = Number(url.searchParams.get('bx') || 0), bz = Number(url.searchParams.get('bz') || 0);
+      if (!/^[a-zA-Z0-9_-]{1,32}$/.test(world) || !Number.isSafeInteger(bx) || !Number.isSafeInteger(bz) || Math.abs(bx) > 60000000 || Math.abs(bz) > 60000000) throw new Error('Invalid terrain request');
+      ensureTerrainSnapshot(world);
+      const sourcePath = activeSnapshot?.worldName === world ? activeSnapshot.worldPath : path.join(ROOT, world);
+      const svg = svgMap(sourcePath, dimension, bx, bz);
+      res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(svg);
+    }
+    if (url.pathname === '/api/server/start' && req.method === 'POST') { runServer(); return send(res, 200, { ok: true }); }
+    if (url.pathname === '/api/server/stop' && req.method === 'POST') { stopServer(); return send(res, 200, { ok: true }); }
+    if (url.pathname === '/api/settings' && req.method === 'PUT') {
+      if (isRunning()) return send(res, 409, { error: 'Stop the server before changing settings.' });
+      const b = await jsonBody(req);
+      if (!['Peaceful', 'Easy', 'Normal', 'Hard'].includes(b.difficulty)) throw new Error('Invalid difficulty');
+      if (!['Survival', 'Creative', 'Adventure', 'Spectator'].includes(b.gamemode)) throw new Error('Invalid game mode');
+      const view = Number(b.view_distance), sim = Number(b.simulation_distance);
+      if (!Number.isInteger(view) || view < 2 || view > 32 || !Number.isInteger(sim) || sim < 2 || sim > 32) throw new Error('Distances must be whole numbers from 2 to 32');
+      let doc = readConfig();
+      doc = setValue(doc, '', 'default_difficulty', JSON.stringify(b.difficulty));
+      doc = setValue(doc, '', 'default_gamemode', JSON.stringify(b.gamemode));
+      doc = setValue(doc, '', 'hardcore', String(Boolean(b.hardcore)));
+      doc = setValue(doc, '', 'allow_nether', String(Boolean(b.allow_nether)));
+      doc = setValue(doc, '', 'allow_end', String(Boolean(b.allow_end)));
+      doc = setValue(doc, 'networking.java', 'view_distance', String(view));
+      doc = setValue(doc, 'networking.java', 'simulation_distance', String(sim));
+      writeConfig(doc);
+      return send(res, 200, { ok: true });
+    }
+    if (url.pathname === '/api/world' && req.method === 'POST') {
+      if (isRunning()) return send(res, 409, { error: 'Stop the server before creating a world.' });
+      const b = await jsonBody(req);
+      const name = String(b.name || '').trim();
+      if (!/^[a-zA-Z0-9_-]{1,32}$/.test(name)) throw new Error('Use 1–32 letters, numbers, underscores, or hyphens for the world name.');
+      if (fs.existsSync(path.join(ROOT, name))) throw new Error('That world folder already exists; choose a different name to protect existing data.');
+      const seed = b.seed === '' || b.seed == null ? crypto.randomBytes(8).readBigInt64BE().toString() : b.seed;
+      if (typeof seed !== 'string' || !/^-?\d{1,19}$/.test(seed) || BigInt.asIntN(64, BigInt(seed)) !== BigInt(seed)) {
+        throw new Error('Enter a signed 64-bit seed, or leave it blank for a random seed.');
+      }
+      let doc = readConfig();
+      doc = setValue(doc, '', 'seed', JSON.stringify(seed));
+      doc = setValue(doc, '', 'default_level_name', JSON.stringify(name));
+      writeConfig(doc);
+      return send(res, 200, { ok: true, world: name, seed });
+    }
+    if (url.pathname === '/api/command' && req.method === 'POST') {
+      if (!isRunning()) return send(res, 409, { error: 'Start the server before sending a command.' });
+      const b = await jsonBody(req);
+      const command = String(b.command || '').trim();
+      if (!command || command.length > 500 || /[\r\n\0]/.test(command)) throw new Error('Enter one command (maximum 500 characters).');
+      child.stdin.write(command.replace(/^\//, '') + '\n');
+      return send(res, 200, { ok: true });
+    }
+    if (url.pathname.startsWith('/api/')) return send(res, 404, { error: 'Not found' });
+    const file = url.pathname === '/' ? 'index.html' : path.basename(url.pathname);
+    const full = path.join(PUBLIC, file);
+    if (!fs.existsSync(full)) { res.writeHead(404); return res.end('Not found'); }
+    const type = file.endsWith('.css') ? 'text/css' : file.endsWith('.js') ? 'text/javascript' : 'text/html';
+    res.writeHead(200, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+    fs.createReadStream(full).pipe(res);
+  } catch (err) { send(res, 400, { error: err.message || 'Request failed' }); }
+});
+
+server.listen(PORT, HOST, () => console.log(`Pumpkin dashboard: http://${HOST}:${PORT}`));
+process.on('SIGINT', () => { stopServer(); server.close(() => process.exit(0)); });
+process.on('SIGTERM', () => { stopServer(); server.close(() => process.exit(0)); });
