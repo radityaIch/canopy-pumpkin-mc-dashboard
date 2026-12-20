@@ -19,6 +19,13 @@ Dashboard mendengarkan `0.0.0.0:$PORT` yang diberikan Altare. Buka URL **HTTPS**
 
 **Koneksi pemain berbeda dari URL dashboard.** Untuk pemain dari luar, alokasikan port TCP publik terpisah dan set `MC_PORT` saat build sesuai port listener (default `25565`), berbeda dari `$PORT`. Jika plan hanya menyediakan ingress web, dashboard dan tombol start tetap berfungsi, tetapi pemain memerlukan alokasi atau tunnel TCP. Konfigurasi deploy menggunakan Java online mode.
 
+### Minecraft lewat playit.gg (tanpa alokasi Altare tambahan)
+
+1. Di [playit.gg](https://playit.gg/account/agents), buat agent untuk deployment ini dan ambil **secret key agent**. Simpan di Altare sebagai secret `PLAYIT_SECRET_KEY`.
+2. Ubah **Build command** menjadi `sh deploy/setup.sh "${MC_PORT:-25565}" && sh deploy/install-playit.sh`. Start command tetap `npm start`. Deploy commit yang memuat installer tersebut. Dashboard menjalankan agent pada app Altare yang sama; lihat Logs Altare dan status agent di playit.gg.
+3. Buat tunnel **Minecraft Java (TCP)** pada agent itu. Isi **local address** `127.0.0.1` dan **local port** `25565` (atau port Java yang tercetak di log Pumpkin). Jangan pilih port dashboard.
+4. Klik **Start server** di Canopy. Masukkan alamat publik yang diberikan playit.gg ke **Multiplayer → Direct Connection**. Pemain tidak perlu memasang agent.
+
 Setup mengunduh Pumpkin dari rilis terkunci, memeriksa SHA-256 dan membuat `pumpkin-server/pumpkin.toml` bila belum ada. Runtime memerlukan glibc yang kompatibel dengan binary rilis. Saat port game berubah, edit `address` di `[networking.java]` jika konfigurasi lama dipertahankan.
 
 **World bawaan:** repo menyertakan save aktif `pumpkin-server/random-dmmc/`, termasuk dimensi dan data pemain di dalam world. Konfigurasi deploy memilih `random-dmmc`, jadi **Start server** pada clone baru melanjutkan save tersebut. Folder world lokal lainnya, konfigurasi aktif, key, log, dan cache tetap di luar Git.

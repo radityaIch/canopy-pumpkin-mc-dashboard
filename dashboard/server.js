@@ -24,6 +24,25 @@ const expectedAuth = digest('Basic ' + Buffer.from(`${user}:${password}`).toStri
 // Keep admin credentials out of Pumpkin and snapshot subprocess environments.
 delete process.env.DASHBOARD_USER;
 delete process.env.DASHBOARD_PASSWORD;
+const playitSecret = process.env.PLAYIT_SECRET_KEY;
+delete process.env.PLAYIT_SECRET_KEY;
+let tunnel = null;
+
+function startTunnel() {
+  if (!playitSecret) return;
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'canopy-playit-'));
+  const key = path.join(dir, 'agent.key');
+  fs.writeFileSync(key, playitSecret, { mode: 0o600 });
+  tunnel = spawn(path.join(ROOT, 'playit'), ['--secret-path', key, '--socket-path', path.join(dir, 'agent.sock')], {
+    cwd: dir, stdio: ['ignore', 'inherit', 'inherit'],
+  });
+  tunnel.on('error', err => console.error(`Cannot start playit agent: ${err.message}`));
+  tunnel.on('close', (code, signal) => {
+    tunnel = null;
+    fs.rmSync(dir, { recursive: true, force: true });
+    console.log(`Playit agent stopped (${signal || code}).`);
+  });
+}
 const TERRAIN_CACHE = path.join(__dirname, 'cache', 'terrain');
 const ACTIVE_SNAPSHOT_FILE = path.join(TERRAIN_CACHE, 'active.json');
 let child = null;
@@ -272,9 +291,13 @@ const server = http.createServer(async (req, res) => {
   } catch (err) { send(res, 400, { error: err.message || 'Request failed' }); }
 });
 
-server.listen(PORT, HOST, () => console.log(`Pumpkin dashboard: http://${HOST}:${PORT}`));
+server.listen(PORT, HOST, () => {
+  console.log(`Pumpkin dashboard: http://${HOST}:${PORT}`);
+  startTunnel();
+});
 function shutdown() {
   server.close();
+  tunnel?.kill('SIGTERM');
   stopServer();
 }
 process.on('SIGINT', shutdown);
