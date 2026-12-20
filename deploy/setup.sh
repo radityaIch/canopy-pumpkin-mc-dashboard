@@ -22,5 +22,6 @@ if [ ! -e pumpkin.toml ]; then
   ln "$config" pumpkin.toml
   rm "$config"
 else
-  echo "pumpkin.toml sudah ada; konfigurasi dan port lama dipertahankan."
+  # Update existing deployments without changing Bedrock or the assigned port.
+  sed -i '/^\[networking\.java\]$/,/^\[/s/^online_mode = true$/online_mode = false/' pumpkin.toml
 fi

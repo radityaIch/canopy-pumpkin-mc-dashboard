@@ -8,7 +8,7 @@ allow_end = true
 
 [networking.java]
 address = "0.0.0.0:@PORT@"
-online_mode = true
+online_mode = false
 encryption = true
 motd = "A blazingly fast Pumpkin server!"
 view_distance = 10

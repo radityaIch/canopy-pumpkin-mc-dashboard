@@ -17,7 +17,7 @@ Pilih repo GitHub yang **sudah memuat monorepo ini**, lalu isi:
 
 Dashboard mendengarkan `0.0.0.0:$PORT` yang diberikan Altare. Buka URL **HTTPS** app, masukkan kredensial Basic Auth saat browser meminta, lalu tekan **Start server**. Tanpa kedua variabel login dashboard menolak start. Semua halaman dan API termasuk konsol memakai login yang sama. Jika proxy mengubah header Host sehingga aksi admin ditolak, isi `DASHBOARD_ORIGIN` dengan origin publik persis (contoh `https://canopy.example.com`, tanpa slash akhir).
 
-**Koneksi pemain berbeda dari URL dashboard.** Untuk pemain dari luar, alokasikan port TCP publik terpisah dan set `MC_PORT` saat build sesuai port listener (default `25565`), berbeda dari `$PORT`. Jika plan hanya menyediakan ingress web, dashboard dan tombol start tetap berfungsi, tetapi pemain memerlukan alokasi atau tunnel TCP. Konfigurasi deploy menggunakan Java online mode.
+**Koneksi pemain berbeda dari URL dashboard.** Untuk pemain dari luar, alokasikan port TCP publik terpisah dan set `MC_PORT` saat build sesuai port listener (default `25565`), berbeda dari `$PORT`. Jika plan hanya menyediakan ingress web, dashboard dan tombol start tetap berfungsi, tetapi pemain memerlukan alokasi atau tunnel TCP. Java memakai `online_mode = false`: nama pemain tidak diverifikasi melalui akun Microsoft.
 
 ### Minecraft lewat playit.gg (tanpa alokasi Altare tambahan)
 
