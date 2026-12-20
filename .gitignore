@@ -1,1 +1,8 @@
-cache
+# Runtime Pumpkin bisa membuat direktori world dengan nama bebas.
+/pumpkin-server/*
+!/pumpkin-server/README.md
+!/pumpkin-server/start.sh
+!/pumpkin-server/*.wasm
+!/pumpkin-server/plugins/
+/pumpkin-server/plugins/*
+!/pumpkin-server/plugins/*.wasm

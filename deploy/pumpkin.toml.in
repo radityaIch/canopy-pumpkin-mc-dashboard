@@ -1,0 +1,31 @@
+default_level_name = "random-dmmc"
+seed = "-2857213616894140830"
+default_gamemode = "Survival"
+default_difficulty = "Normal"
+hardcore = false
+allow_nether = true
+allow_end = true
+
+[networking.java]
+address = "0.0.0.0:@PORT@"
+online_mode = true
+encryption = true
+motd = "A blazingly fast Pumpkin server!"
+view_distance = 10
+simulation_distance = 10
+
+[networking.java.authentication]
+enabled = true
+
+[networking.bedrock]
+enabled = false
+
+[networking.bedrock.nethernet]
+enabled = false
+
+[networking.lan_broadcast]
+enabled = false
+
+[plugins.overrides.map-bridge]
+enabled = true
+allowed_permissions = ["fs.write.data"]

@@ -1,31 +1,32 @@
-# Canopy — Pumpkin dashboard
+# Canopy + Pumpkin di Altare
 
-A local-only web control panel for the Pumpkin test server in `../pumpkin-server`.
+Satu repo untuk dashboard Node.js di `dashboard/` dan Minecraft Java 26.4 di `pumpkin-server/`. Target deploy: [Altare Sandbox](https://docs.altare.gg/sandboxes) Ubuntu 24.04 x86_64. Dashboard menjalankan Pumpkin sebagai proses anak; keduanya memakai disk persisten sandbox yang sama.
 
-## Run
+## Deploy pertama
 
-From the project root:
+1. Push repo ini ke remote Git yang bisa diakses sandbox. Di Altare Console buat **Sandbox → Ubuntu 24.04** dengan SSH key. Di **Network**, tambahkan satu port TCP untuk Minecraft dan catat nomor alokasinya. Port utama tetap untuk SSH.
+2. Login dengan perintah SSH dari **Overview**. Di sandbox, jalankan (ganti URL repo dan `25565` dengan alokasi TCP tadi):
 
-```sh
-node dashboard/server.js
-```
+   ```sh
+   apt-get update && apt-get install -y git curl ca-certificates nodejs tmux
+   git clone <URL_REPO> /root/mc-rust-server
+   cd /root/mc-rust-server
+   sh deploy/setup.sh 25565
+   tmux new-session -d -s canopy 'node dashboard/server.js'
+   ```
 
-Open <http://127.0.0.1:4173>. The dashboard binds to loopback only and has no cloud account or external server dependency. Stop the dashboard with Ctrl+C. The **Start server** button launches Pumpkin; **Stop server** asks Pumpkin to save and stop normally.
+   Setup mengunduh Pumpkin versi terkunci dan memeriksa SHA-256. Konfigurasi deploy baru mengaktifkan autentikasi Java. Setup ulang mempertahankan konfigurasi lama; jika alokasi berubah, hentikan Pumpkin dan edit `address` di `[networking.java]`.
 
-## Implemented in this first pass
+3. Di **komputer sendiri**, buka tunnel dengan host dan port SSH dari Overview:
 
-- Start/stop the local Pumpkin process and view its recent output.
-- Edit supported world/server settings in `pumpkin.toml` while the server is stopped.
-- Configure a new world name and numeric/random seed without overwriting an existing world folder; it becomes active at next start.
-- List local `.wasm` plugin files.
-- Poll the installed `map-bridge` plugin for live player positions and currently loaded chunk coordinates.
-- Send console commands and styled `tellraw` announcements while the server runs.
-- Responsive dashboard UI with honest empty states for features needing a plugin bridge.
+   ```sh
+   ssh -N -L 127.0.0.1:4173:127.0.0.1:4173 -p <PORT_SSH> root@<HOST_SSH>
+   ```
 
-## Live map
+   Buka **http://127.0.0.1:4173**, klik **Start server**, lalu tunggu log siap. Pemain vanilla Java 26.4 masuk lewat **host:port TCP Minecraft** dari Network. Dashboard memberi akses konsol admin, jadi port 4173 hanya didengarkan di loopback.
 
-Click **Start server** in Canopy, then open [Live Map](http://127.0.0.1:4173/?view=map). The map is embedded in the dashboard. **Live telemetry** means the bridge has returned fresh world and player data. Player markers appear when players join; terrain appears after Pumpkin saves explored chunks.
+## World dan update
 
-The installed `../pumpkin-server/plugins/map-bridge.wasm` is adapted from Smashed Pumpkin's GPL-3.0-or-later bridge and built for Pumpkin `0.3.0+26.4-26.70` (revision `6f6321a824462476d958f854b29c11bf005e6993`, target `wasm32-wasip3`). It requests only `fs.write.data`. Canopy reads telemetry from the plugin's data directory and renders saved terrain by converting a temporary world copy to Anvil with the matching Pumpkin binary.
+Clone baru membuat world saat Pumpkin pertama dijalankan. Untuk melanjutkan world lokal, hentikan Pumpkin di kedua mesin dan transfer folder `pumpkin-server/random-dmmc/` lewat SFTP ke lokasi yang sama **sebelum** start pertama. Untuk world lain, sesuaikan `default_level_name`. Jika perlu, migrasikan juga `pumpkin-server/data/` untuk data server. Jangan mengganti konfigurasi deploy dengan `pumpkin.toml` lokal yang memakai offline mode.
 
-The live online-player count, player inventory inspector, and plugin marketplace are not connected yet. The bridge telemetry reports player locations when the dashboard's map page is open. Always back up worlds before upgrades. This is an early Pumpkin build; test world generation and announcements in-game before relying on them.
+World, data pemain, private key, log, binary Pumpkin, dan cache tidak masuk Git. Plugin aktif berada di `pumpkin-server/plugins/`; WASM di luar folder tersebut hanya disimpan sebagai file. Untuk update, klik **Stop server**, tunggu log berhenti, ambil snapshot sandbox, lalu hentikan dashboard dan jalankan `git pull`. Sesudah restart sandbox atau update, jalankan lagi perintah `tmux` dari root repo dan klik **Start server**.

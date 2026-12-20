@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../pumpkin-server"
+umask 077
+port=${1:?Gunakan: sh deploy/setup.sh PORT_TCP_ALTARE}
+case "$port" in ''|*[!0-9]*) echo "Port harus berupa angka" >&2; exit 1;; esac
+[ "$port" -ge 1 ] && [ "$port" -le 65535 ] || { echo "Port di luar rentang" >&2; exit 1; }
+[ "$(uname -sm)" = "Linux x86_64" ] || { echo "Butuh Linux x86_64" >&2; exit 1; }
+
+if [ ! -e pumpkin ]; then
+  tmp=$(mktemp ./pumpkin.XXXXXX)
+  trap 'rm -f "$tmp"' EXIT
+  curl -fL --retry 3 -o "$tmp" \
+    'https://github.com/Pumpkin-MC/Pumpkin/releases/download/0.3.0%2B26.4-26.70/pumpkin-X64-Linux'
+  echo "2faa9a85fe88d8d11769e2d9fd470ca16a649e9d96ca4efbc4be7f8ca9751739  $tmp" | sha256sum -c -
+  chmod 700 "$tmp"
+  mv "$tmp" pumpkin
+fi
+if [ ! -e pumpkin.toml ]; then
+  config=$(mktemp ./config.XXXXXX)
+  sed "s/@PORT@/$port/g" ../deploy/pumpkin.toml.in > "$config"
+  ln "$config" pumpkin.toml
+  rm "$config"
+else
+  echo "pumpkin.toml sudah ada; konfigurasi dan port lama dipertahankan."
+fi
