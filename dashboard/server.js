@@ -14,6 +14,7 @@ const CONFIG = path.join(ROOT, 'pumpkin.toml');
 const MAP_DATA = path.join(ROOT, 'plugins', 'data', 'map-bridge');
 const HOST = process.env.PORT ? '0.0.0.0' : '127.0.0.1';
 const PORT = Number(process.env.PORT || process.env.DASHBOARD_PORT || 4173);
+const publicOrigin = process.env.DASHBOARD_ORIGIN ? new URL(process.env.DASHBOARD_ORIGIN).origin : null;
 const { DASHBOARD_USER: user, DASHBOARD_PASSWORD: password } = process.env;
 if (!user || user.includes(':') || !password) {
   throw new Error('Set DASHBOARD_USER (without a colon) and DASHBOARD_PASSWORD before starting Canopy.');
@@ -181,12 +182,16 @@ const server = http.createServer(async (req, res) => {
   }
   try {
     const url = new URL(req.url, `http://${HOST}:${PORT}`);
-    if (req.method !== 'GET' && req.headers.origin) {
-      const origin = new URL(req.headers.origin);
-      const sameOrigin = process.env.DASHBOARD_ORIGIN
-        ? origin.origin === process.env.DASHBOARD_ORIGIN
-        : ['http:', 'https:'].includes(origin.protocol) && origin.host === req.headers.host;
-      if (!sameOrigin) return send(res, 403, { error: 'Cross-origin request refused' });
+    if (req.method !== 'GET') {
+      const site = req.headers['sec-fetch-site'];
+      if (site === 'cross-site' || site === 'same-site') return send(res, 403, { error: 'Cross-origin request refused' });
+      // Fetch Metadata describes the browser-facing origin even when the proxy rewrites Host.
+      if (req.headers.origin && (publicOrigin || site !== 'same-origin')) {
+        const origin = req.headers.origin;
+        const allowed = publicOrigin ? origin === publicOrigin :
+          [ `https://${req.headers.host}`, `http://${req.headers.host}` ].includes(origin);
+        if (!allowed) return send(res, 403, { error: 'Cross-origin request refused' });
+      }
     }
     if (url.pathname === '/api/status' && req.method === 'GET') return send(res, 200, snapshot());
     if (url.pathname === '/api/map' && req.method === 'GET') {
