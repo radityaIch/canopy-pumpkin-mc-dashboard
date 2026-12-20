@@ -21,7 +21,9 @@ Dashboard mendengarkan `0.0.0.0:$PORT` yang diberikan Altare. Buka URL **HTTPS**
 
 Setup mengunduh Pumpkin dari rilis terkunci, memeriksa SHA-256 dan membuat `pumpkin-server/pumpkin.toml` bila belum ada. Runtime memerlukan glibc yang kompatibel dengan binary rilis. Saat port game berubah, edit `address` di `[networking.java]` jika konfigurasi lama dipertahankan.
 
-**World dan redeploy:** jalankan satu instance saja. World, konfigurasi aktif, data pemain, key, log dan cache tidak ikut Git. Sebelum menyimpan permainan jangka panjang, pastikan storage world dan `pumpkin-server/data/` persisten saat redeploy atau buat backup. Untuk migrasi world lokal, stop Pumpkin, transfer folder `pumpkin-server/random-dmmc/` beserta data yang dibutuhkan sebelum start pertama; tanpa migrasi, Pumpkin membuat world baru.
+**World bawaan:** repo menyertakan save aktif `pumpkin-server/random-dmmc/`, termasuk dimensi dan data pemain di dalam world. Konfigurasi deploy memilih `random-dmmc`, jadi **Start server** pada clone baru melanjutkan save tersebut. Folder world lokal lainnya, konfigurasi aktif, key, log, dan cache tetap di luar Git.
+
+**Sesudah mulai bermain di Altare:** jalankan satu instance dan simpan progres baru di storage persisten atau backup sebelum redeploy. Git hanya membawa save saat commit; perubahan world di Altare tidak otomatis kembali ke repo.
 
 ## Lokal
 

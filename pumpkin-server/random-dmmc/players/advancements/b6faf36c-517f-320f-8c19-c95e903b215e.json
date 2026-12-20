@@ -1,0 +1,109 @@
+{
+  "minecraft:recipes/building_blocks/oak_wood": {
+    "has_log": {
+      "secs_since_epoch": 1797575058,
+      "nanos_since_epoch": 228865245
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/misc/charcoal": {
+    "has_the_recipe": null,
+    "has_log": {
+      "secs_since_epoch": 1797575058,
+      "nanos_since_epoch": 228908303
+    }
+  },
+  "minecraft:recipes/building_blocks/oak_planks": {
+    "has_the_recipe": null,
+    "has_logs": {
+      "secs_since_epoch": 1797575058,
+      "nanos_since_epoch": 228779310
+    }
+  },
+  "minecraft:recipes/decorations/crafting_table": {
+    "unlock_right_away": {
+      "secs_since_epoch": 1797574875,
+      "nanos_since_epoch": 375322131
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:adventure/adventuring_time": {
+    "minecraft:warm_ocean": null,
+    "minecraft:taiga": null,
+    "minecraft:forest": null,
+    "minecraft:deep_lukewarm_ocean": null,
+    "minecraft:dappled_forest": null,
+    "minecraft:grove": null,
+    "minecraft:deep_cold_ocean": null,
+    "minecraft:snowy_beach": null,
+    "minecraft:frozen_river": null,
+    "minecraft:deep_ocean": null,
+    "minecraft:mushroom_fields": null,
+    "minecraft:jungle": null,
+    "minecraft:ice_caves": null,
+    "minecraft:deep_frozen_ocean": null,
+    "minecraft:stony_shore": null,
+    "minecraft:jagged_peaks": null,
+    "minecraft:stony_peaks": null,
+    "minecraft:sulfur_caves": null,
+    "minecraft:plains": {
+      "secs_since_epoch": 1797574963,
+      "nanos_since_epoch": 377514903
+    },
+    "minecraft:old_growth_spruce_taiga": null,
+    "minecraft:ice_spikes": null,
+    "minecraft:eroded_badlands": null,
+    "minecraft:frozen_peaks": null,
+    "minecraft:sunflower_plains": null,
+    "minecraft:frozen_ocean": null,
+    "minecraft:mangrove_swamp": null,
+    "minecraft:snowy_taiga": null,
+    "minecraft:ocean": null,
+    "minecraft:sparse_jungle": null,
+    "minecraft:snowy_plains": null,
+    "minecraft:cold_ocean": null,
+    "minecraft:dark_forest": null,
+    "minecraft:dripstone_caves": null,
+    "minecraft:wooded_badlands": null,
+    "minecraft:lush_caves": null,
+    "minecraft:swamp": null,
+    "minecraft:cherry_grove": null,
+    "minecraft:savanna_plateau": null,
+    "minecraft:windswept_savanna": null,
+    "minecraft:river": {
+      "secs_since_epoch": 1797574875,
+      "nanos_since_epoch": 375310380
+    },
+    "minecraft:flower_forest": null,
+    "minecraft:snowy_slopes": null,
+    "minecraft:savanna": null,
+    "minecraft:badlands": null,
+    "minecraft:old_growth_pine_taiga": null,
+    "minecraft:desert": null,
+    "minecraft:windswept_forest": null,
+    "minecraft:windswept_hills": null,
+    "minecraft:deep_dark": null,
+    "minecraft:windswept_gravelly_hills": null,
+    "minecraft:bamboo_jungle": null,
+    "minecraft:lukewarm_ocean": null,
+    "minecraft:pale_garden": null,
+    "minecraft:old_growth_birch_forest": null,
+    "minecraft:meadow": null,
+    "minecraft:birch_forest": null,
+    "minecraft:beach": null
+  },
+  "minecraft:adventure/root": {
+    "killed_something": null,
+    "killed_by_something": {
+      "secs_since_epoch": 1797574932,
+      "nanos_since_epoch": 384957532
+    }
+  },
+  "minecraft:recipes/decorations/chest": {
+    "has_the_recipe": null,
+    "has_lots_of_items": {
+      "secs_since_epoch": 1797574874,
+      "nanos_since_epoch": 435775093
+    }
+  }
+}

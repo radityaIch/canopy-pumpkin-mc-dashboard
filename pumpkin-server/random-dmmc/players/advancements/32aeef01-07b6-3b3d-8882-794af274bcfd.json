@@ -1,0 +1,2336 @@
+{
+  "minecraft:recipes/building_blocks/tuff_stairs_from_tuff_stonecutting": {
+    "has_the_recipe": null,
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913745126
+    }
+  },
+  "minecraft:recipes/food/cooked_chicken_from_smoking": {
+    "has_chicken": {
+      "secs_since_epoch": 1797519169,
+      "nanos_since_epoch": 260589404
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/ladder": {
+    "has_stick": {
+      "secs_since_epoch": 1797518636,
+      "nanos_since_epoch": 309914097
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/tools/diamond_pickaxe": {
+    "has_diamond": {
+      "secs_since_epoch": 1797525007,
+      "nanos_since_epoch": 463189283
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/cobblestone_wall_from_cobblestone_stonecutting": {
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 563458645
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/tools/lead": {
+    "has_string": {
+      "secs_since_epoch": 1797527257,
+      "nanos_since_epoch": 618730260
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/tools/copper_hoe": {
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 412083605
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/tuff_wall_from_tuff_stonecutting": {
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913865189
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:adventure/adventuring_time": {
+    "minecraft:old_growth_spruce_taiga": null,
+    "minecraft:mangrove_swamp": null,
+    "minecraft:snowy_plains": null,
+    "minecraft:ice_caves": null,
+    "minecraft:dappled_forest": null,
+    "minecraft:bamboo_jungle": null,
+    "minecraft:lukewarm_ocean": null,
+    "minecraft:frozen_peaks": null,
+    "minecraft:savanna": null,
+    "minecraft:frozen_river": {
+      "secs_since_epoch": 1797518885,
+      "nanos_since_epoch": 359306438
+    },
+    "minecraft:badlands": null,
+    "minecraft:beach": null,
+    "minecraft:ocean": null,
+    "minecraft:snowy_taiga": {
+      "secs_since_epoch": 1797518516,
+      "nanos_since_epoch": 365807470
+    },
+    "minecraft:cherry_grove": null,
+    "minecraft:deep_lukewarm_ocean": null,
+    "minecraft:stony_peaks": null,
+    "minecraft:sparse_jungle": null,
+    "minecraft:pale_garden": null,
+    "minecraft:lush_caves": null,
+    "minecraft:deep_ocean": null,
+    "minecraft:stony_shore": null,
+    "minecraft:windswept_hills": null,
+    "minecraft:dark_forest": null,
+    "minecraft:grove": null,
+    "minecraft:meadow": null,
+    "minecraft:savanna_plateau": null,
+    "minecraft:jungle": null,
+    "minecraft:windswept_forest": null,
+    "minecraft:deep_cold_ocean": null,
+    "minecraft:snowy_slopes": null,
+    "minecraft:eroded_badlands": null,
+    "minecraft:frozen_ocean": null,
+    "minecraft:swamp": null,
+    "minecraft:desert": null,
+    "minecraft:old_growth_pine_taiga": null,
+    "minecraft:windswept_gravelly_hills": null,
+    "minecraft:old_growth_birch_forest": null,
+    "minecraft:mushroom_fields": null,
+    "minecraft:birch_forest": null,
+    "minecraft:river": {
+      "secs_since_epoch": 1797519153,
+      "nanos_since_epoch": 359784887
+    },
+    "minecraft:taiga": {
+      "secs_since_epoch": 1797519115,
+      "nanos_since_epoch": 361535820
+    },
+    "minecraft:wooded_badlands": null,
+    "minecraft:snowy_beach": null,
+    "minecraft:plains": {
+      "secs_since_epoch": 1797519459,
+      "nanos_since_epoch": 358351997
+    },
+    "minecraft:windswept_savanna": null,
+    "minecraft:jagged_peaks": null,
+    "minecraft:warm_ocean": null,
+    "minecraft:sulfur_caves": null,
+    "minecraft:forest": {
+      "secs_since_epoch": 1797519148,
+      "nanos_since_epoch": 359761149
+    },
+    "minecraft:dripstone_caves": null,
+    "minecraft:ice_spikes": null,
+    "minecraft:deep_frozen_ocean": null,
+    "minecraft:cold_ocean": null,
+    "minecraft:deep_dark": null,
+    "minecraft:sunflower_plains": null,
+    "minecraft:flower_forest": null
+  },
+  "minecraft:story/root": {
+    "crafting_table": {
+      "secs_since_epoch": 1797518611,
+      "nanos_since_epoch": 660516595
+    }
+  },
+  "minecraft:recipes/redstone/tripwire_hook": {
+    "has_the_recipe": null,
+    "has_string": {
+      "secs_since_epoch": 1797527257,
+      "nanos_since_epoch": 618946865
+    }
+  },
+  "minecraft:recipes/redstone/target": {
+    "has_hay_block": null,
+    "has_redstone": {
+      "secs_since_epoch": 1797525181,
+      "nanos_since_epoch": 167131356
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:story/smelt_iron": {
+    "iron": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 416049897
+    }
+  },
+  "minecraft:recipes/building_blocks/oak_stairs": {
+    "has_planks": {
+      "secs_since_epoch": 1797521243,
+      "nanos_since_epoch": 758077072
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/cobbled_deepslate_wall_from_cobbled_deepslate_stonecutting": {
+    "has_the_recipe": null,
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 617384158
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_tuff": {
+    "has_the_recipe": null,
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913417613
+    }
+  },
+  "minecraft:recipes/decorations/crafting_table": {
+    "has_the_recipe": null,
+    "unlock_right_away": {
+      "secs_since_epoch": 1797518516,
+      "nanos_since_epoch": 365816568
+    }
+  },
+  "minecraft:recipes/redstone/note_block": {
+    "has_the_recipe": null,
+    "has_redstone": {
+      "secs_since_epoch": 1797525181,
+      "nanos_since_epoch": 166875159
+    }
+  },
+  "minecraft:recipes/building_blocks/cobbled_deepslate_slab": {
+    "has_the_recipe": null,
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 615666977
+    }
+  },
+  "minecraft:recipes/combat/wooden_sword": {
+    "has_the_recipe": null,
+    "has_stick": {
+      "secs_since_epoch": 1797518636,
+      "nanos_since_epoch": 309767964
+    }
+  },
+  "minecraft:recipes/tools/copper_pickaxe": {
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 412159852
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/deepslate_tile_slab_from_cobbled_deepslate_stonecutting": {
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 616520349
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/diamond_leggings": {
+    "has_the_recipe": null,
+    "has_diamond": {
+      "secs_since_epoch": 1797525007,
+      "nanos_since_epoch": 463649485
+    }
+  },
+  "minecraft:recipes/misc/bucket": {
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 415462279
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/blue_concrete_powder": {
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 866154214
+    },
+    "has_the_recipe": null,
+    "has_sand": null
+  },
+  "minecraft:recipes/combat/diamond_spear": {
+    "has_the_recipe": null,
+    "has_diamond": {
+      "secs_since_epoch": 1797525007,
+      "nanos_since_epoch": 463685783
+    }
+  },
+  "minecraft:recipes/redstone/spruce_fence_gate": {
+    "has_the_recipe": null,
+    "has_planks": {
+      "secs_since_epoch": 1797518586,
+      "nanos_since_epoch": 407228794
+    }
+  },
+  "minecraft:recipes/decorations/copper_bars": {
+    "has_the_recipe": null,
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 412828479
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_andesite_from_andesite_stonecutting": {
+    "has_the_recipe": null,
+    "has_andesite": {
+      "secs_since_epoch": 1797524083,
+      "nanos_since_epoch": 266692014
+    }
+  },
+  "minecraft:recipes/building_blocks/oak_planks": {
+    "has_the_recipe": null,
+    "has_logs": {
+      "secs_since_epoch": 1797520755,
+      "nanos_since_epoch": 362112909
+    }
+  },
+  "minecraft:recipes/redstone/oak_door": {
+    "has_planks": {
+      "secs_since_epoch": 1797521243,
+      "nanos_since_epoch": 758500766
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/tools/diamond_hoe": {
+    "has_the_recipe": null,
+    "has_diamond": {
+      "secs_since_epoch": 1797525007,
+      "nanos_since_epoch": 463123010
+    }
+  },
+  "minecraft:recipes/combat/arrow": {
+    "has_the_recipe": null,
+    "has_flint": null,
+    "has_feather": {
+      "secs_since_epoch": 1797519169,
+      "nanos_since_epoch": 260224591
+    }
+  },
+  "minecraft:recipes/building_blocks/chiseled_tuff_from_tuff_stonecutting": {
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913380267
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/copper_spear": {
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 412694580
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/redstone_torch": {
+    "has_the_recipe": null,
+    "has_redstone": {
+      "secs_since_epoch": 1797525181,
+      "nanos_since_epoch": 167063447
+    }
+  },
+  "minecraft:recipes/decorations/polished_tuff_wall_from_tuff_stonecutting": {
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913775359
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/diorite_stairs_from_diorite_stonecutting": {
+    "has_the_recipe": null,
+    "has_diorite": {
+      "secs_since_epoch": 1797524156,
+      "nanos_since_epoch": 863712203
+    }
+  },
+  "minecraft:recipes/building_blocks/brown_concrete_powder": {
+    "has_the_recipe": null,
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 866295990
+    },
+    "has_sand": null
+  },
+  "minecraft:recipes/building_blocks/diorite_slab": {
+    "has_the_recipe": null,
+    "has_diorite": {
+      "secs_since_epoch": 1797524156,
+      "nanos_since_epoch": 863577005
+    }
+  },
+  "minecraft:recipes/misc/iron_nugget": {
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 415560031
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/torch": {
+    "has_the_recipe": null,
+    "has_stone_pickaxe": {
+      "secs_since_epoch": 1797519963,
+      "nanos_since_epoch": 160057129
+    }
+  },
+  "minecraft:recipes/transportation/minecart": {
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 413743448
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/cyan_concrete_powder": {
+    "has_the_recipe": null,
+    "has_sand": null,
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 866514128
+    }
+  },
+  "minecraft:story/iron_tools": {
+    "iron_pickaxe": {
+      "secs_since_epoch": 1797523958,
+      "nanos_since_epoch": 214933408
+    }
+  },
+  "minecraft:recipes/redstone/lightning_rod": {
+    "has_the_recipe": null,
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 413217954
+    }
+  },
+  "minecraft:recipes/decorations/diorite_wall_from_diorite_stonecutting": {
+    "has_diorite": {
+      "secs_since_epoch": 1797524156,
+      "nanos_since_epoch": 863959979
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/misc/iron_ingot_from_smelting_raw_iron": {
+    "has_raw_iron": {
+      "secs_since_epoch": 1797524291,
+      "nanos_since_epoch": 216661692
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/oak_fence_gate": {
+    "has_planks": {
+      "secs_since_epoch": 1797521243,
+      "nanos_since_epoch": 758588527
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/andesite_slab_from_andesite_stonecutting": {
+    "has_the_recipe": null,
+    "has_andesite": {
+      "secs_since_epoch": 1797524083,
+      "nanos_since_epoch": 266387483
+    }
+  },
+  "minecraft:recipes/food/cooked_porkchop_from_campfire_cooking": {
+    "has_porkchop": {
+      "secs_since_epoch": 1797518726,
+      "nanos_since_epoch": 609361301
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/spruce_door": {
+    "has_planks": {
+      "secs_since_epoch": 1797518586,
+      "nanos_since_epoch": 407174117
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/wooden_spear": {
+    "has_the_recipe": null,
+    "has_stick": {
+      "secs_since_epoch": 1797518636,
+      "nanos_since_epoch": 309704704
+    }
+  },
+  "minecraft:recipes/tools/flint_and_steel": {
+    "has_obsidian": null,
+    "has_flint": {
+      "secs_since_epoch": 1797522079,
+      "nanos_since_epoch": 60269716
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/chiseled_deepslate_from_cobbled_deepslate_stonecutting": {
+    "has_the_recipe": null,
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 615516196
+    }
+  },
+  "minecraft:recipes/food/cooked_mutton_from_campfire_cooking": {
+    "has_the_recipe": null,
+    "has_mutton": {
+      "secs_since_epoch": 1797518534,
+      "nanos_since_epoch": 207697337
+    }
+  },
+  "minecraft:recipes/decorations/cobbled_deepslate_wall": {
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 617237801
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/food/baked_potato_from_smoking": {
+    "has_potato": {
+      "secs_since_epoch": 1797521542,
+      "nanos_since_epoch": 312565664
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/tuff_slab_from_tuff_stonecutting": {
+    "has_the_recipe": null,
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913681420
+    }
+  },
+  "minecraft:recipes/building_blocks/spruce_stairs": {
+    "has_the_recipe": null,
+    "has_planks": {
+      "secs_since_epoch": 1797518586,
+      "nanos_since_epoch": 406766635
+    }
+  },
+  "minecraft:recipes/misc/stick": {
+    "has_planks": {
+      "secs_since_epoch": 1797518586,
+      "nanos_since_epoch": 407066343
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/white_bed": {
+    "has_white_wool": {
+      "secs_since_epoch": 1797518534,
+      "nanos_since_epoch": 207581321
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/white_wool_slab": {
+    "has_white_wool": {
+      "secs_since_epoch": 1797518534,
+      "nanos_since_epoch": 207371140
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:husbandry/plant_seed": {
+    "wheat": {
+      "secs_since_epoch": 1797521494,
+      "nanos_since_epoch": 505761366
+    },
+    "beetroots": null,
+    "torchflower": null,
+    "pumpkin_stem": null,
+    "nether_wart": null,
+    "melon_stem": null,
+    "pitcher_pod": null
+  },
+  "minecraft:recipes/misc/white_dye": {
+    "has_bone_meal": {
+      "secs_since_epoch": 1797526499,
+      "nanos_since_epoch": 563563239
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/candle": {
+    "has_string": {
+      "secs_since_epoch": 1797527257,
+      "nanos_since_epoch": 618858054
+    },
+    "has_the_recipe": null,
+    "has_honeycomb": null
+  },
+  "minecraft:recipes/building_blocks/andesite_stairs_from_andesite_stonecutting": {
+    "has_andesite": {
+      "secs_since_epoch": 1797524083,
+      "nanos_since_epoch": 266542727
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/raw_iron_block": {
+    "has_raw_iron": {
+      "secs_since_epoch": 1797524291,
+      "nanos_since_epoch": 216515664
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/iron_chestplate": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 414235850
+    }
+  },
+  "minecraft:story/upgrade_tools": {
+    "stone_pickaxe": {
+      "secs_since_epoch": 1797519963,
+      "nanos_since_epoch": 160193228
+    }
+  },
+  "minecraft:recipes/tools/diamond_axe": {
+    "has_the_recipe": null,
+    "has_diamond": {
+      "secs_since_epoch": 1797525007,
+      "nanos_since_epoch": 463012730
+    }
+  },
+  "minecraft:recipes/building_blocks/chiseled_tuff_bricks_from_tuff_stonecutting": {
+    "has_the_recipe": null,
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913300558
+    }
+  },
+  "minecraft:recipes/building_blocks/spruce_slab": {
+    "has_the_recipe": null,
+    "has_planks": {
+      "secs_since_epoch": 1797518586,
+      "nanos_since_epoch": 406599005
+    }
+  },
+  "minecraft:recipes/food/cooked_porkchop_from_smoking": {
+    "has_the_recipe": null,
+    "has_porkchop": {
+      "secs_since_epoch": 1797518726,
+      "nanos_since_epoch": 609446644
+    }
+  },
+  "minecraft:recipes/food/cooked_beef_from_campfire_cooking": {
+    "has_the_recipe": null,
+    "has_beef": {
+      "secs_since_epoch": 1797518739,
+      "nanos_since_epoch": 510430519
+    }
+  },
+  "minecraft:recipes/building_blocks/iron_block": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 413861908
+    }
+  },
+  "minecraft:recipes/building_blocks/green_concrete_powder": {
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 866767184
+    },
+    "has_the_recipe": null,
+    "has_sand": null
+  },
+  "minecraft:recipes/misc/iron_nugget_from_blasting": {
+    "has_iron_chestplate": null,
+    "has_iron_nautilus_armor": null,
+    "has_iron_axe": null,
+    "has_iron_pickaxe": {
+      "secs_since_epoch": 1797523958,
+      "nanos_since_epoch": 214058192
+    },
+    "has_iron_leggings": null,
+    "has_chainmail_leggings": null,
+    "has_the_recipe": null,
+    "has_chainmail_boots": null,
+    "has_iron_spear": null,
+    "has_iron_hoe": null,
+    "has_iron_shovel": null,
+    "has_iron_sword": null,
+    "has_iron_boots": null,
+    "has_chainmail_chestplate": null,
+    "has_chainmail_helmet": null,
+    "has_iron_horse_armor": null,
+    "has_iron_helmet": null
+  },
+  "minecraft:recipes/tools/iron_hoe": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 413337122
+    }
+  },
+  "minecraft:recipes/redstone/copper_trapdoor": {
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 413148127
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/misc/gold_ingot_from_blasting_raw_gold": {
+    "has_the_recipe": null,
+    "has_raw_gold": {
+      "secs_since_epoch": 1797525217,
+      "nanos_since_epoch": 264764359
+    }
+  },
+  "minecraft:recipes/decorations/deepslate_brick_wall_from_cobbled_deepslate_stonecutting": {
+    "has_the_recipe": null,
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 617480626
+    }
+  },
+  "minecraft:recipes/transportation/carrot_on_a_stick": {
+    "has_carrot": {
+      "secs_since_epoch": 1797521585,
+      "nanos_since_epoch": 167817074
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:adventure/sleep_in_bed": {
+    "slept_in_bed": {
+      "secs_since_epoch": 1797519377,
+      "nanos_since_epoch": 605916654
+    }
+  },
+  "minecraft:recipes/tools/brush": {
+    "has_the_recipe": null,
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 411850108
+    }
+  },
+  "minecraft:recipes/combat/bow": {
+    "has_string": {
+      "secs_since_epoch": 1797527257,
+      "nanos_since_epoch": 618821640
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/misc/leather_horse_armor": {
+    "has_the_recipe": null,
+    "has_leather": {
+      "secs_since_epoch": 1797518739,
+      "nanos_since_epoch": 510559708
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_granite_slab_from_granite_stonecutting": {
+    "has_the_recipe": null,
+    "has_granite": {
+      "secs_since_epoch": 1797521653,
+      "nanos_since_epoch": 516517921
+    }
+  },
+  "minecraft:recipes/building_blocks/spruce_wood": {
+    "has_log": {
+      "secs_since_epoch": 1797518543,
+      "nanos_since_epoch": 310315326
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/painting": {
+    "has_wool": {
+      "secs_since_epoch": 1797518534,
+      "nanos_since_epoch": 207494422
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/misc/copper_nugget_from_blasting": {
+    "has_copper_axe": null,
+    "has_copper_horse_armor": null,
+    "has_the_recipe": null,
+    "has_copper_leggings": null,
+    "has_copper_chestplate": null,
+    "has_copper_sword": null,
+    "has_copper_nautilus_armor": null,
+    "has_copper_pickaxe": null,
+    "has_copper_helmet": null,
+    "has_copper_shovel": null,
+    "has_copper_hoe": null,
+    "has_copper_spear": {
+      "secs_since_epoch": 1797521410,
+      "nanos_since_epoch": 260202454
+    },
+    "has_copper_boots": null
+  },
+  "minecraft:recipes/building_blocks/gray_concrete_powder": {
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 866642142
+    },
+    "has_the_recipe": null,
+    "has_sand": null
+  },
+  "minecraft:recipes/decorations/iron_bars": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 414849363
+    }
+  },
+  "minecraft:adventure/kill_all_mobs": {
+    "minecraft:magma_cube": null,
+    "minecraft:endermite": null,
+    "minecraft:vex": null,
+    "minecraft:zoglin": null,
+    "minecraft:guardian": null,
+    "minecraft:zombie_nautilus": null,
+    "minecraft:piglin_brute": null,
+    "minecraft:zombie_villager": null,
+    "minecraft:breeze": null,
+    "minecraft:blaze": null,
+    "minecraft:elder_guardian": null,
+    "minecraft:parched": null,
+    "minecraft:slime": null,
+    "minecraft:evoker": null,
+    "minecraft:skeleton": {
+      "secs_since_epoch": 1797525129,
+      "nanos_since_epoch": 455727269
+    },
+    "minecraft:wither": null,
+    "minecraft:zombified_piglin": null,
+    "minecraft:zombie_horse": {
+      "secs_since_epoch": 1797570967,
+      "nanos_since_epoch": 83103194
+    },
+    "minecraft:ghast": null,
+    "minecraft:wither_skeleton": null,
+    "minecraft:hoglin": null,
+    "minecraft:stray": null,
+    "minecraft:witch": null,
+    "minecraft:zombie": {
+      "secs_since_epoch": 1797519270,
+      "nanos_since_epoch": 205942355
+    },
+    "minecraft:frostbite": null,
+    "minecraft:spider": null,
+    "minecraft:piglin": null,
+    "minecraft:shulker": null,
+    "minecraft:camel_husk": null,
+    "minecraft:silverfish": null,
+    "minecraft:ender_dragon": null,
+    "minecraft:creaking": null,
+    "minecraft:pillager": null,
+    "minecraft:bogged": null,
+    "minecraft:ravager": null,
+    "minecraft:husk": null,
+    "minecraft:cave_spider": null,
+    "minecraft:enderman": null,
+    "minecraft:vindicator": null,
+    "minecraft:creeper": null,
+    "minecraft:phantom": null,
+    "minecraft:drowned": {
+      "secs_since_epoch": 1797520550,
+      "nanos_since_epoch": 605811211
+    }
+  },
+  "minecraft:recipes/decorations/lodestone": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 415200996
+    },
+    "has_lodestone": null
+  },
+  "minecraft:adventure/kill_a_mob": {
+    "minecraft:stray": null,
+    "minecraft:frostbite": null,
+    "minecraft:shulker": null,
+    "minecraft:phantom": null,
+    "minecraft:witch": null,
+    "minecraft:guardian": null,
+    "minecraft:ender_dragon": null,
+    "minecraft:camel_husk": null,
+    "minecraft:ghast": null,
+    "minecraft:drowned": null,
+    "minecraft:cave_spider": null,
+    "minecraft:hoglin": null,
+    "minecraft:creeper": null,
+    "minecraft:breeze": null,
+    "minecraft:creaking": null,
+    "minecraft:parched": null,
+    "minecraft:zombie_horse": null,
+    "minecraft:elder_guardian": null,
+    "minecraft:piglin_brute": null,
+    "minecraft:piglin": null,
+    "minecraft:vindicator": null,
+    "minecraft:zombie": {
+      "secs_since_epoch": 1797519270,
+      "nanos_since_epoch": 205825698
+    },
+    "minecraft:pillager": null,
+    "minecraft:blaze": null,
+    "minecraft:zombie_villager": null,
+    "minecraft:zombified_piglin": null,
+    "minecraft:husk": null,
+    "minecraft:zombie_nautilus": null,
+    "minecraft:spider": null,
+    "minecraft:zoglin": null,
+    "minecraft:wither_skeleton": null,
+    "minecraft:evoker": null,
+    "minecraft:magma_cube": null,
+    "minecraft:endermite": null,
+    "minecraft:slime": null,
+    "minecraft:silverfish": null,
+    "minecraft:skeleton": null,
+    "minecraft:vex": null,
+    "minecraft:wither": null,
+    "minecraft:ravager": null,
+    "minecraft:bogged": null,
+    "minecraft:enderman": null
+  },
+  "minecraft:recipes/decorations/oak_fence": {
+    "has_planks": {
+      "secs_since_epoch": 1797521243,
+      "nanos_since_epoch": 758182514
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/deepslate_brick_slab_from_cobbled_deepslate_stonecutting": {
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 616197860
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/misc/copper_ingot_from_smelting_raw_copper": {
+    "has_raw_copper": {
+      "secs_since_epoch": 1797523978,
+      "nanos_since_epoch": 615747389
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/shield": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 414759021
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_deepslate_slab_from_cobbled_deepslate_stonecutting": {
+    "has_the_recipe": null,
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 617042461
+    }
+  },
+  "minecraft:recipes/building_blocks/granite_stairs_from_granite_stonecutting": {
+    "has_granite": {
+      "secs_since_epoch": 1797521653,
+      "nanos_since_epoch": 516189655
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/smithing_table": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 415350326
+    }
+  },
+  "minecraft:recipes/building_blocks/cobblestone_stairs_from_cobblestone_stonecutting": {
+    "has_the_recipe": null,
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 563010100
+    }
+  },
+  "minecraft:recipes/building_blocks/granite_slab": {
+    "has_granite": {
+      "secs_since_epoch": 1797521653,
+      "nanos_since_epoch": 515782314
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/misc/copper_nugget_from_smelting": {
+    "has_copper_axe": null,
+    "has_the_recipe": null,
+    "has_copper_chestplate": null,
+    "has_copper_nautilus_armor": null,
+    "has_copper_boots": null,
+    "has_copper_horse_armor": null,
+    "has_copper_helmet": null,
+    "has_copper_pickaxe": null,
+    "has_copper_spear": {
+      "secs_since_epoch": 1797521410,
+      "nanos_since_epoch": 260454610
+    },
+    "has_copper_leggings": null,
+    "has_copper_shovel": null,
+    "has_copper_sword": null,
+    "has_copper_hoe": null
+  },
+  "minecraft:recipes/combat/iron_sword": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 414667230
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_diorite": {
+    "has_diorite": {
+      "secs_since_epoch": 1797524156,
+      "nanos_since_epoch": 863753819
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/leather_leggings": {
+    "has_the_recipe": null,
+    "has_leather": {
+      "secs_since_epoch": 1797518739,
+      "nanos_since_epoch": 510198709
+    }
+  },
+  "minecraft:recipes/combat/diamond_boots": {
+    "has_diamond": {
+      "secs_since_epoch": 1797525007,
+      "nanos_since_epoch": 463531741
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/lantern": {
+    "has_iron_nugget": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 415072444
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/lime_concrete_powder": {
+    "has_sand": null,
+    "has_the_recipe": null,
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 867138825
+    }
+  },
+  "minecraft:recipes/tools/stone_pickaxe": {
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 562538572
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/item_frame": {
+    "has_leather": {
+      "secs_since_epoch": 1797518739,
+      "nanos_since_epoch": 510318896
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/tuff_wall": {
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913833788
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/iron_door": {
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 415861960
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/white_concrete_powder": {
+    "has_the_recipe": null,
+    "has_sand": null,
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 867921242
+    }
+  },
+  "minecraft:recipes/combat/diamond_sword": {
+    "has_the_recipe": null,
+    "has_diamond": {
+      "secs_since_epoch": 1797525007,
+      "nanos_since_epoch": 463720146
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_diorite_slab_from_diorite_stonecutting": {
+    "has_diorite": {
+      "secs_since_epoch": 1797524156,
+      "nanos_since_epoch": 863838727
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/dispenser": {
+    "has_the_recipe": null,
+    "has_bow": {
+      "secs_since_epoch": 1797525320,
+      "nanos_since_epoch": 415672909
+    }
+  },
+  "minecraft:recipes/building_blocks/cobbled_deepslate_slab_from_cobbled_deepslate_stonecutting": {
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 615782734
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/spruce_planks": {
+    "has_the_recipe": null,
+    "has_logs": {
+      "secs_since_epoch": 1797518543,
+      "nanos_since_epoch": 310107394
+    }
+  },
+  "minecraft:recipes/decorations/campfire": {
+    "has_stick": {
+      "secs_since_epoch": 1797518636,
+      "nanos_since_epoch": 309829385
+    },
+    "has_coal": null,
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/heavy_weighted_pressure_plate": {
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 415659021
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/stone": {
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 563099450
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/light_blue_concrete_powder": {
+    "has_the_recipe": null,
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 866894955
+    },
+    "has_sand": null
+  },
+  "minecraft:recipes/building_blocks/tuff_brick_stairs_from_tuff_stonecutting": {
+    "has_the_recipe": null,
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913587221
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_andesite_slab_from_andesite_stonecutting": {
+    "has_the_recipe": null,
+    "has_andesite": {
+      "secs_since_epoch": 1797524083,
+      "nanos_since_epoch": 266769793
+    }
+  },
+  "minecraft:recipes/building_blocks/deepslate_brick_stairs_from_cobbled_deepslate_stonecutting": {
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 616313860
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/white_wool_stairs": {
+    "has_white_wool": {
+      "secs_since_epoch": 1797518534,
+      "nanos_since_epoch": 207453393
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/piston": {
+    "has_redstone": {
+      "secs_since_epoch": 1797525181,
+      "nanos_since_epoch": 166933652
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/redstone_block": {
+    "has_redstone": {
+      "secs_since_epoch": 1797525181,
+      "nanos_since_epoch": 166994209
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/diamond_block": {
+    "has_the_recipe": null,
+    "has_diamond": {
+      "secs_since_epoch": 1797525007,
+      "nanos_since_epoch": 463340715
+    }
+  },
+  "minecraft:recipes/tools/wooden_pickaxe": {
+    "has_stick": {
+      "secs_since_epoch": 1797518636,
+      "nanos_since_epoch": 309571908
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/hay_block": {
+    "has_wheat": {
+      "secs_since_epoch": 1797520648,
+      "nanos_since_epoch": 463322581
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/copper_block": {
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 412324737
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/food/baked_potato_from_campfire_cooking": {
+    "has_the_recipe": null,
+    "has_potato": {
+      "secs_since_epoch": 1797521542,
+      "nanos_since_epoch": 312519630
+    }
+  },
+  "minecraft:recipes/building_blocks/lapis_block": {
+    "has_the_recipe": null,
+    "has_lapis_lazuli": {
+      "secs_since_epoch": 1797521782,
+      "nanos_since_epoch": 313741879
+    }
+  },
+  "minecraft:husbandry/whole_pack": {
+    "minecraft:chestnut": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966014440
+    },
+    "minecraft:rusty": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966017621
+    },
+    "minecraft:pale": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966016039
+    },
+    "minecraft:black": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966012548
+    },
+    "minecraft:ashen": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966004424
+    },
+    "minecraft:spotted": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966022353
+    },
+    "minecraft:striped": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966024297
+    },
+    "minecraft:snowy": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966020636
+    },
+    "minecraft:woods": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966026147
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_tuff_stairs_from_tuff_stonecutting": {
+    "has_the_recipe": null,
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913523374
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_granite": {
+    "has_the_recipe": null,
+    "has_granite": {
+      "secs_since_epoch": 1797521653,
+      "nanos_since_epoch": 516303845
+    }
+  },
+  "minecraft:recipes/combat/saddle": {
+    "has_leather": {
+      "secs_since_epoch": 1797518739,
+      "nanos_since_epoch": 510263773
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/tools/iron_axe": {
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 412885275
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/oak_trapdoor": {
+    "has_the_recipe": null,
+    "has_planks": {
+      "secs_since_epoch": 1797521243,
+      "nanos_since_epoch": 758777968
+    }
+  },
+  "minecraft:recipes/decorations/andesite_wall": {
+    "has_andesite": {
+      "secs_since_epoch": 1797524083,
+      "nanos_since_epoch": 266915850
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/deepslate_tiles_from_cobbled_deepslate_stonecutting": {
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 616730336
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/iron_helmet": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 414380922
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_granite_stairs_from_granite_stonecutting": {
+    "has_granite": {
+      "secs_since_epoch": 1797521653,
+      "nanos_since_epoch": 516618966
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/black_concrete_powder": {
+    "has_sand": null,
+    "has_the_recipe": null,
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 865976979
+    }
+  },
+  "minecraft:recipes/food/bread": {
+    "has_wheat": {
+      "secs_since_epoch": 1797520648,
+      "nanos_since_epoch": 463465310
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/leather_boots": {
+    "has_the_recipe": null,
+    "has_leather": {
+      "secs_since_epoch": 1797518739,
+      "nanos_since_epoch": 509997573
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_deepslate_from_cobbled_deepslate_stonecutting": {
+    "has_the_recipe": null,
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 616942655
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_diorite_from_diorite_stonecutting": {
+    "has_the_recipe": null,
+    "has_diorite": {
+      "secs_since_epoch": 1797524156,
+      "nanos_since_epoch": 863798876
+    }
+  },
+  "minecraft:recipes/food/pumpkin_pie": {
+    "has_carved_pumpkin": null,
+    "has_the_recipe": null,
+    "has_pumpkin": {
+      "secs_since_epoch": 1797519494,
+      "nanos_since_epoch": 311630277
+    }
+  },
+  "minecraft:recipes/misc/iron_nugget_from_smelting": {
+    "has_iron_boots": null,
+    "has_iron_spear": null,
+    "has_iron_axe": null,
+    "has_iron_horse_armor": null,
+    "has_iron_nautilus_armor": null,
+    "has_iron_pickaxe": {
+      "secs_since_epoch": 1797523958,
+      "nanos_since_epoch": 214588061
+    },
+    "has_iron_shovel": null,
+    "has_iron_helmet": null,
+    "has_iron_hoe": null,
+    "has_iron_leggings": null,
+    "has_iron_sword": null,
+    "has_chainmail_leggings": null,
+    "has_chainmail_helmet": null,
+    "has_chainmail_chestplate": null,
+    "has_the_recipe": null,
+    "has_iron_chestplate": null,
+    "has_chainmail_boots": null
+  },
+  "minecraft:recipes/decorations/furnace": {
+    "has_the_recipe": null,
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 563534915
+    }
+  },
+  "minecraft:recipes/tools/iron_pickaxe": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 413433175
+    }
+  },
+  "minecraft:recipes/tools/copper_shovel": {
+    "has_the_recipe": null,
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 412242015
+    }
+  },
+  "minecraft:recipes/decorations/smoker": {
+    "has_furnace": {
+      "secs_since_epoch": 1797518989,
+      "nanos_since_epoch": 158589483
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/tools/stone_shovel": {
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 562631439
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/food/cooked_beef": {
+    "has_beef": {
+      "secs_since_epoch": 1797518739,
+      "nanos_since_epoch": 510384654
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/andesite_wall_from_andesite_stonecutting": {
+    "has_andesite": {
+      "secs_since_epoch": 1797524083,
+      "nanos_since_epoch": 266986654
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/hopper": {
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 415767452
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/pink_concrete_powder": {
+    "has_the_recipe": null,
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 867538789
+    },
+    "has_sand": null
+  },
+  "minecraft:recipes/combat/leather_chestplate": {
+    "has_the_recipe": null,
+    "has_leather": {
+      "secs_since_epoch": 1797518739,
+      "nanos_since_epoch": 510103866
+    }
+  },
+  "minecraft:recipes/combat/iron_leggings": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 414480658
+    }
+  },
+  "minecraft:recipes/redstone/oak_button": {
+    "has_planks": {
+      "secs_since_epoch": 1797521243,
+      "nanos_since_epoch": 758411014
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/diamond_chestplate": {
+    "has_diamond": {
+      "secs_since_epoch": 1797525007,
+      "nanos_since_epoch": 463577389
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/cobbled_deepslate_stairs_from_cobbled_deepslate_stonecutting": {
+    "has_the_recipe": null,
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 615991090
+    }
+  },
+  "minecraft:adventure/root": {
+    "killed_by_something": {
+      "secs_since_epoch": 1797520514,
+      "nanos_since_epoch": 23829477
+    },
+    "killed_something": null
+  },
+  "minecraft:recipes/building_blocks/cobblestone_slab_from_cobblestone_stonecutting": {
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 562823738
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/misc/copper_nugget": {
+    "has_the_recipe": null,
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 413007382
+    }
+  },
+  "minecraft:recipes/combat/iron_boots": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 414139368
+    }
+  },
+  "minecraft:recipes/decorations/iron_chain": {
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 414945469
+    },
+    "has_iron_nugget": null,
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/misc/bone_meal": {
+    "has_bone": {
+      "secs_since_epoch": 1797520523,
+      "nanos_since_epoch": 462797546
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/misc/iron_ingot_from_blasting_raw_iron": {
+    "has_the_recipe": null,
+    "has_raw_iron": {
+      "secs_since_epoch": 1797524291,
+      "nanos_since_epoch": 216609852
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_tuff_from_tuff_stonecutting": {
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913459404
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/dropper": {
+    "has_redstone": {
+      "secs_since_epoch": 1797525181,
+      "nanos_since_epoch": 166816117
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/crossbow": {
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 413977232
+    },
+    "has_string": null,
+    "has_tripwire_hook": null,
+    "has_the_recipe": null
+  },
+  "minecraft:story/mine_stone": {
+    "get_stone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 563692894
+    }
+  },
+  "minecraft:recipes/building_blocks/tuff_bricks_from_tuff_stonecutting": {
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913618218
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/jukebox": {
+    "has_the_recipe": null,
+    "has_diamond": {
+      "secs_since_epoch": 1797525007,
+      "nanos_since_epoch": 463754134
+    }
+  },
+  "minecraft:recipes/decorations/diorite_wall": {
+    "has_diorite": {
+      "secs_since_epoch": 1797524156,
+      "nanos_since_epoch": 863917462
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/misc/copper_ingot_from_blasting_raw_copper": {
+    "has_the_recipe": null,
+    "has_raw_copper": {
+      "secs_since_epoch": 1797523978,
+      "nanos_since_epoch": 615679617
+    }
+  },
+  "minecraft:recipes/redstone/spruce_pressure_plate": {
+    "has_the_recipe": null,
+    "has_planks": {
+      "secs_since_epoch": 1797518586,
+      "nanos_since_epoch": 407312986
+    }
+  },
+  "minecraft:recipes/tools/stone_axe": {
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 562243157
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/granite_slab_from_granite_stonecutting": {
+    "has_granite": {
+      "secs_since_epoch": 1797521653,
+      "nanos_since_epoch": 515972633
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/spruce_sign": {
+    "has_the_recipe": null,
+    "has_planks": {
+      "secs_since_epoch": 1797518586,
+      "nanos_since_epoch": 407001725
+    }
+  },
+  "minecraft:recipes/building_blocks/diorite_stairs": {
+    "has_the_recipe": null,
+    "has_diorite": {
+      "secs_since_epoch": 1797524156,
+      "nanos_since_epoch": 863666485
+    }
+  },
+  "minecraft:recipes/food/cooked_porkchop": {
+    "has_the_recipe": null,
+    "has_porkchop": {
+      "secs_since_epoch": 1797518726,
+      "nanos_since_epoch": 609203655
+    }
+  },
+  "minecraft:recipes/building_blocks/deepslate_bricks_from_cobbled_deepslate_stonecutting": {
+    "has_the_recipe": null,
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 616416475
+    }
+  },
+  "minecraft:recipes/tools/fishing_rod": {
+    "has_string": {
+      "secs_since_epoch": 1797527257,
+      "nanos_since_epoch": 618684406
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/misc/blue_dye": {
+    "has_lapis_lazuli": {
+      "secs_since_epoch": 1797521782,
+      "nanos_since_epoch": 313859269
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/misc/charcoal": {
+    "has_the_recipe": null,
+    "has_log": {
+      "secs_since_epoch": 1797518543,
+      "nanos_since_epoch": 310435563
+    }
+  },
+  "minecraft:recipes/building_blocks/raw_gold_block": {
+    "has_the_recipe": null,
+    "has_raw_gold": {
+      "secs_since_epoch": 1797525217,
+      "nanos_since_epoch": 264662520
+    }
+  },
+  "minecraft:recipes/building_blocks/andesite": {
+    "has_the_recipe": null,
+    "has_stone": {
+      "secs_since_epoch": 1797524156,
+      "nanos_since_epoch": 863472633
+    }
+  },
+  "minecraft:recipes/building_blocks/diorite_slab_from_diorite_stonecutting": {
+    "has_diorite": {
+      "secs_since_epoch": 1797524156,
+      "nanos_since_epoch": 863625735
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/food/cooked_mutton": {
+    "has_the_recipe": null,
+    "has_mutton": {
+      "secs_since_epoch": 1797518534,
+      "nanos_since_epoch": 207659162
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_deepslate_stairs_from_cobbled_deepslate_stonecutting": {
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 617139760
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/granite_wall_from_granite_stonecutting": {
+    "has_granite": {
+      "secs_since_epoch": 1797521653,
+      "nanos_since_epoch": 516834774
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/cobbled_deepslate_stairs": {
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 615886200
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/polished_tuff_slab_from_tuff_stonecutting": {
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913491799
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/spruce_fence": {
+    "has_planks": {
+      "secs_since_epoch": 1797518586,
+      "nanos_since_epoch": 406935805
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/purple_concrete_powder": {
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 867668033
+    },
+    "has_the_recipe": null,
+    "has_sand": null
+  },
+  "minecraft:recipes/tools/copper_axe": {
+    "has_the_recipe": null,
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 412004550
+    }
+  },
+  "minecraft:recipes/tools/compass": {
+    "has_redstone": {
+      "secs_since_epoch": 1797525181,
+      "nanos_since_epoch": 166752202
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/coarse_dirt": {
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 866419854
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/diamond_helmet": {
+    "has_diamond": {
+      "secs_since_epoch": 1797525007,
+      "nanos_since_epoch": 463615744
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/loom": {
+    "has_string": {
+      "secs_since_epoch": 1797527257,
+      "nanos_since_epoch": 618908168
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/red_concrete_powder": {
+    "has_the_recipe": null,
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 867795471
+    },
+    "has_sand": null
+  },
+  "minecraft:recipes/building_blocks/oak_wood": {
+    "has_log": {
+      "secs_since_epoch": 1797520755,
+      "nanos_since_epoch": 362327331
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/deepslate_tile_wall_from_cobbled_deepslate_stonecutting": {
+    "has_the_recipe": null,
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 617578609
+    }
+  },
+  "minecraft:recipes/building_blocks/tuff_slab": {
+    "has_the_recipe": null,
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913648201
+    }
+  },
+  "minecraft:recipes/tools/wooden_shovel": {
+    "has_the_recipe": null,
+    "has_stick": {
+      "secs_since_epoch": 1797518636,
+      "nanos_since_epoch": 309639028
+    }
+  },
+  "minecraft:recipes/combat/copper_helmet": {
+    "has_the_recipe": null,
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 412558626
+    }
+  },
+  "minecraft:husbandry/balanced_diet": {
+    "suspicious_stew": null,
+    "cooked_porkchop": {
+      "secs_since_epoch": 1797519067,
+      "nanos_since_epoch": 860428485
+    },
+    "rabbit_stew": null,
+    "cooked_rabbit": null,
+    "tropical_fish": null,
+    "bread": {
+      "secs_since_epoch": 1797526365,
+      "nanos_since_epoch": 761047328
+    },
+    "chorus_fruit": null,
+    "beetroot_soup": null,
+    "apple": null,
+    "beef": null,
+    "pumpkin_pie": null,
+    "cooked_beef": {
+      "secs_since_epoch": 1797521196,
+      "nanos_since_epoch": 660609211
+    },
+    "beetroot": null,
+    "enchanted_golden_apple": null,
+    "baked_potato": null,
+    "glow_berries": null,
+    "mutton": null,
+    "chicken": null,
+    "potato": {
+      "secs_since_epoch": 1797522531,
+      "nanos_since_epoch": 760488874
+    },
+    "golden_carrot": null,
+    "spider_eye": null,
+    "honey_bottle": null,
+    "cooked_mutton": {
+      "secs_since_epoch": 1797522014,
+      "nanos_since_epoch": 611569829
+    },
+    "cod": null,
+    "cooked_salmon": null,
+    "mushroom_stew": null,
+    "dried_kelp": null,
+    "rotten_flesh": {
+      "secs_since_epoch": 1797519604,
+      "nanos_since_epoch": 459596958
+    },
+    "pufferfish": null,
+    "salmon": null,
+    "cooked_chicken": {
+      "secs_since_epoch": 1797519645,
+      "nanos_since_epoch": 65014779
+    },
+    "cookie": null,
+    "sweet_berries": null,
+    "rabbit": null,
+    "cooked_cod": null,
+    "poisonous_potato": null,
+    "carrot": {
+      "secs_since_epoch": 1797570911,
+      "nanos_since_epoch": 378924177
+    },
+    "golden_apple": null,
+    "porkchop": null,
+    "melon_slice": null
+  },
+  "minecraft:recipes/tools/clock": {
+    "has_redstone": {
+      "secs_since_epoch": 1797525181,
+      "nanos_since_epoch": 166577255
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/tuff_stairs": {
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913711777
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/cobblestone_slab": {
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 562721072
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/copper_boots": {
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 412406050
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/copper_door": {
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 413078552
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/granite_stairs": {
+    "has_the_recipe": null,
+    "has_granite": {
+      "secs_since_epoch": 1797521653,
+      "nanos_since_epoch": 516076217
+    }
+  },
+  "minecraft:recipes/redstone/lever": {
+    "has_the_recipe": null,
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 563613854
+    }
+  },
+  "minecraft:recipes/building_blocks/oak_slab": {
+    "has_the_recipe": null,
+    "has_planks": {
+      "secs_since_epoch": 1797521243,
+      "nanos_since_epoch": 757858186
+    }
+  },
+  "minecraft:recipes/tools/stone_hoe": {
+    "has_the_recipe": null,
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 562449821
+    }
+  },
+  "minecraft:recipes/building_blocks/yellow_concrete_powder": {
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 868045634
+    },
+    "has_sand": null,
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/copper_chain": {
+    "has_copper_nugget": null,
+    "has_the_recipe": null,
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 412903549
+    }
+  },
+  "minecraft:recipes/building_blocks/white_wool_from_string": {
+    "has_the_recipe": null,
+    "has_string": {
+      "secs_since_epoch": 1797527257,
+      "nanos_since_epoch": 618774648
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_diorite_stairs_from_diorite_stonecutting": {
+    "has_the_recipe": null,
+    "has_diorite": {
+      "secs_since_epoch": 1797524156,
+      "nanos_since_epoch": 863877941
+    }
+  },
+  "minecraft:recipes/redstone/spruce_button": {
+    "has_planks": {
+      "secs_since_epoch": 1797518586,
+      "nanos_since_epoch": 407119105
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/spruce_trapdoor": {
+    "has_planks": {
+      "secs_since_epoch": 1797518586,
+      "nanos_since_epoch": 407372818
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/bone_block": {
+    "has_the_recipe": null,
+    "has_bone_meal": {
+      "secs_since_epoch": 1797526499,
+      "nanos_since_epoch": 563456331
+    }
+  },
+  "minecraft:recipes/decorations/cobblestone_wall": {
+    "has_the_recipe": null,
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 563368391
+    }
+  },
+  "minecraft:recipes/combat/iron_spear": {
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 414576337
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/granite_wall": {
+    "has_the_recipe": null,
+    "has_granite": {
+      "secs_since_epoch": 1797521653,
+      "nanos_since_epoch": 516723601
+    }
+  },
+  "minecraft:recipes/decorations/white_banner": {
+    "has_white_wool": {
+      "secs_since_epoch": 1797518534,
+      "nanos_since_epoch": 207537331
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/redstone/oak_pressure_plate": {
+    "has_the_recipe": null,
+    "has_planks": {
+      "secs_since_epoch": 1797521243,
+      "nanos_since_epoch": 758682311
+    }
+  },
+  "minecraft:recipes/combat/copper_leggings": {
+    "has_the_recipe": null,
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 412626475
+    }
+  },
+  "minecraft:recipes/building_blocks/orange_concrete_powder": {
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 867407907
+    },
+    "has_the_recipe": null,
+    "has_sand": null
+  },
+  "minecraft:recipes/building_blocks/magenta_concrete_powder": {
+    "has_the_recipe": null,
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 867284179
+    },
+    "has_sand": null
+  },
+  "minecraft:recipes/decorations/fletching_table": {
+    "has_the_recipe": null,
+    "has_flint": {
+      "secs_since_epoch": 1797522079,
+      "nanos_since_epoch": 60362316
+    }
+  },
+  "minecraft:recipes/decorations/barrel": {
+    "has_planks": {
+      "secs_since_epoch": 1797518586,
+      "nanos_since_epoch": 406852790
+    },
+    "has_wood_slab": null,
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/food/baked_potato": {
+    "has_potato": {
+      "secs_since_epoch": 1797521542,
+      "nanos_since_epoch": 312312172
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/tools/shears": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 413642264
+    }
+  },
+  "minecraft:recipes/combat/stone_sword": {
+    "has_the_recipe": null,
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 563285056
+    }
+  },
+  "minecraft:recipes/decorations/white_carpet": {
+    "has_white_wool": {
+      "secs_since_epoch": 1797518534,
+      "nanos_since_epoch": 207619629
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/tuff_brick_wall_from_tuff_stonecutting": {
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913804731
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/copper_chestplate": {
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 412475744
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/stone_spear": {
+    "has_the_recipe": null,
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 563192334
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_granite_from_granite_stonecutting": {
+    "has_the_recipe": null,
+    "has_granite": {
+      "secs_since_epoch": 1797521653,
+      "nanos_since_epoch": 516415822
+    }
+  },
+  "minecraft:husbandry/complete_catalogue": {
+    "minecraft:persian": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966048706
+    },
+    "minecraft:siamese": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966054370
+    },
+    "minecraft:calico": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966044417
+    },
+    "minecraft:all_black": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966038317
+    },
+    "minecraft:red": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966052541
+    },
+    "minecraft:white": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966058394
+    },
+    "minecraft:jellie": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966046912
+    },
+    "minecraft:black": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966040147
+    },
+    "minecraft:tabby": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966056249
+    },
+    "minecraft:british_shorthair": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966043097
+    },
+    "minecraft:ragdoll": {
+      "secs_since_epoch": 1797526158,
+      "nanos_since_epoch": 966050800
+    }
+  },
+  "minecraft:recipes/building_blocks/andesite_stairs": {
+    "has_the_recipe": null,
+    "has_andesite": {
+      "secs_since_epoch": 1797524083,
+      "nanos_since_epoch": 266462466
+    }
+  },
+  "minecraft:recipes/building_blocks/tuff_brick_slab_from_tuff_stonecutting": {
+    "has_tuff": {
+      "secs_since_epoch": 1797525027,
+      "nanos_since_epoch": 913555350
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/food/cooked_chicken_from_campfire_cooking": {
+    "has_the_recipe": null,
+    "has_chicken": {
+      "secs_since_epoch": 1797519169,
+      "nanos_since_epoch": 260516161
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_andesite_stairs_from_andesite_stonecutting": {
+    "has_the_recipe": null,
+    "has_andesite": {
+      "secs_since_epoch": 1797524083,
+      "nanos_since_epoch": 266846141
+    }
+  },
+  "minecraft:recipes/building_blocks/light_gray_concrete_powder": {
+    "has_the_recipe": null,
+    "has_gravel": {
+      "secs_since_epoch": 1797521647,
+      "nanos_since_epoch": 867013951
+    },
+    "has_sand": null
+  },
+  "minecraft:recipes/building_blocks/cobblestone_stairs": {
+    "has_cobblestone": {
+      "secs_since_epoch": 1797519821,
+      "nanos_since_epoch": 562912576
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/food/cooked_chicken": {
+    "has_chicken": {
+      "secs_since_epoch": 1797519169,
+      "nanos_since_epoch": 260437029
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/tools/wooden_hoe": {
+    "has_stick": {
+      "secs_since_epoch": 1797518636,
+      "nanos_since_epoch": 309506563
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/combat/copper_sword": {
+    "has_the_recipe": null,
+    "has_copper_ingot": {
+      "secs_since_epoch": 1797520552,
+      "nanos_since_epoch": 412761677
+    }
+  },
+  "minecraft:story/mine_diamond": {
+    "diamond": {
+      "secs_since_epoch": 1797525007,
+      "nanos_since_epoch": 463788401
+    }
+  },
+  "minecraft:recipes/tools/iron_shovel": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 413534498
+    }
+  },
+  "minecraft:recipes/tools/diamond_shovel": {
+    "has_the_recipe": null,
+    "has_diamond": {
+      "secs_since_epoch": 1797525007,
+      "nanos_since_epoch": 463271419
+    }
+  },
+  "minecraft:recipes/decorations/polished_deepslate_wall_from_cobbled_deepslate_stonecutting": {
+    "has_the_recipe": null,
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 617674102
+    }
+  },
+  "minecraft:recipes/misc/pumpkin_seeds": {
+    "has_the_recipe": null,
+    "has_pumpkin": {
+      "secs_since_epoch": 1797519494,
+      "nanos_since_epoch": 311870377
+    }
+  },
+  "minecraft:recipes/decorations/oak_sign": {
+    "has_the_recipe": null,
+    "has_planks": {
+      "secs_since_epoch": 1797521243,
+      "nanos_since_epoch": 758311835
+    }
+  },
+  "minecraft:recipes/tools/bundle": {
+    "has_string": {
+      "secs_since_epoch": 1797527257,
+      "nanos_since_epoch": 618569838
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/deepslate_tile_stairs_from_cobbled_deepslate_stonecutting": {
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 616623515
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/food/cooked_beef_from_smoking": {
+    "has_beef": {
+      "secs_since_epoch": 1797518739,
+      "nanos_since_epoch": 510486425
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/tools/wooden_axe": {
+    "has_the_recipe": null,
+    "has_stick": {
+      "secs_since_epoch": 1797518636,
+      "nanos_since_epoch": 309393858
+    }
+  },
+  "minecraft:recipes/misc/gold_ingot_from_smelting_raw_gold": {
+    "has_the_recipe": null,
+    "has_raw_gold": {
+      "secs_since_epoch": 1797525217,
+      "nanos_since_epoch": 264797687
+    }
+  },
+  "minecraft:recipes/food/cooked_mutton_from_smoking": {
+    "has_the_recipe": null,
+    "has_mutton": {
+      "secs_since_epoch": 1797518534,
+      "nanos_since_epoch": 207736437
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_deepslate": {
+    "has_the_recipe": null,
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 616831866
+    }
+  },
+  "minecraft:recipes/combat/leather_helmet": {
+    "has_leather": {
+      "secs_since_epoch": 1797518739,
+      "nanos_since_epoch": 510154072
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/deepslate": {
+    "has_cobbled_deepslate": {
+      "secs_since_epoch": 1797525036,
+      "nanos_since_epoch": 616091535
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/building_blocks/coal_block": {
+    "has_the_recipe": null,
+    "has_coal": {
+      "secs_since_epoch": 1797519871,
+      "nanos_since_epoch": 163278632
+    }
+  },
+  "minecraft:recipes/redstone/iron_trapdoor": {
+    "has_the_recipe": null,
+    "has_iron_ingot": {
+      "secs_since_epoch": 1797522773,
+      "nanos_since_epoch": 415955808
+    }
+  },
+  "minecraft:recipes/building_blocks/raw_copper_block": {
+    "has_the_recipe": null,
+    "has_raw_copper": {
+      "secs_since_epoch": 1797523978,
+      "nanos_since_epoch": 615528847
+    }
+  },
+  "minecraft:recipes/decorations/chest": {
+    "has_the_recipe": null,
+    "has_lots_of_items": {
+      "secs_since_epoch": 1797518515,
+      "nanos_since_epoch": 415722982
+    }
+  },
+  "minecraft:recipes/building_blocks/andesite_slab": {
+    "has_the_recipe": null,
+    "has_andesite": {
+      "secs_since_epoch": 1797524083,
+      "nanos_since_epoch": 266233978
+    }
+  },
+  "minecraft:recipes/building_blocks/polished_andesite": {
+    "has_andesite": {
+      "secs_since_epoch": 1797524083,
+      "nanos_since_epoch": 266616359
+    },
+    "has_the_recipe": null
+  }
+}

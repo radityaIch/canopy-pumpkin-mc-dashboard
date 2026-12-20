@@ -1,0 +1,91 @@
+{
+  "minecraft:recipes/decorations/chest": {
+    "has_lots_of_items": {
+      "secs_since_epoch": 1797667258,
+      "nanos_since_epoch": 86517336
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/torch": {
+    "has_stone_pickaxe": {
+      "secs_since_epoch": 1797667298,
+      "nanos_since_epoch": 823392774
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:recipes/decorations/crafting_table": {
+    "unlock_right_away": {
+      "secs_since_epoch": 1797667259,
+      "nanos_since_epoch": 24145135
+    },
+    "has_the_recipe": null
+  },
+  "minecraft:story/upgrade_tools": {
+    "stone_pickaxe": {
+      "secs_since_epoch": 1797667298,
+      "nanos_since_epoch": 823440493
+    }
+  },
+  "minecraft:adventure/adventuring_time": {
+    "minecraft:jungle": null,
+    "minecraft:swamp": null,
+    "minecraft:birch_forest": null,
+    "minecraft:ice_spikes": null,
+    "minecraft:sunflower_plains": null,
+    "minecraft:lukewarm_ocean": null,
+    "minecraft:desert": null,
+    "minecraft:warm_ocean": null,
+    "minecraft:mushroom_fields": null,
+    "minecraft:windswept_gravelly_hills": null,
+    "minecraft:grove": null,
+    "minecraft:frozen_ocean": null,
+    "minecraft:deep_cold_ocean": null,
+    "minecraft:ice_caves": null,
+    "minecraft:jagged_peaks": null,
+    "minecraft:wooded_badlands": null,
+    "minecraft:sulfur_caves": null,
+    "minecraft:bamboo_jungle": null,
+    "minecraft:deep_frozen_ocean": null,
+    "minecraft:snowy_slopes": null,
+    "minecraft:deep_lukewarm_ocean": null,
+    "minecraft:cold_ocean": null,
+    "minecraft:beach": null,
+    "minecraft:dripstone_caves": null,
+    "minecraft:deep_dark": null,
+    "minecraft:badlands": null,
+    "minecraft:old_growth_spruce_taiga": null,
+    "minecraft:flower_forest": null,
+    "minecraft:ocean": null,
+    "minecraft:cherry_grove": null,
+    "minecraft:forest": null,
+    "minecraft:snowy_beach": null,
+    "minecraft:stony_shore": null,
+    "minecraft:windswept_hills": null,
+    "minecraft:dappled_forest": null,
+    "minecraft:savanna_plateau": null,
+    "minecraft:savanna": null,
+    "minecraft:old_growth_birch_forest": null,
+    "minecraft:frozen_peaks": null,
+    "minecraft:snowy_plains": null,
+    "minecraft:snowy_taiga": null,
+    "minecraft:taiga": null,
+    "minecraft:river": {
+      "secs_since_epoch": 1797667259,
+      "nanos_since_epoch": 24140965
+    },
+    "minecraft:windswept_savanna": null,
+    "minecraft:eroded_badlands": null,
+    "minecraft:stony_peaks": null,
+    "minecraft:old_growth_pine_taiga": null,
+    "minecraft:lush_caves": null,
+    "minecraft:mangrove_swamp": null,
+    "minecraft:windswept_forest": null,
+    "minecraft:plains": null,
+    "minecraft:meadow": null,
+    "minecraft:frozen_river": null,
+    "minecraft:deep_ocean": null,
+    "minecraft:dark_forest": null,
+    "minecraft:pale_garden": null,
+    "minecraft:sparse_jungle": null
+  }
+}
