@@ -26,6 +26,8 @@ Dashboard mendengarkan `0.0.0.0:$PORT` yang diberikan Altare. Buka URL **HTTPS**
 3. Buat tunnel **Minecraft Java (TCP)** pada agent itu. Isi **local address** `127.0.0.1` dan **local port** `25565` (atau port Java yang tercetak di log Pumpkin). Jangan pilih port dashboard.
 4. Klik **Start server** di Canopy. Masukkan alamat publik yang diberikan playit.gg ke **Multiplayer → Direct Connection**. Pemain tidak perlu memasang agent.
 
+**Bedrock 1.26.70** juga berjalan saat Pumpkin dimulai. Build ini menggunakan NetherNet di `19132`: signaling melalui TCP dan ICE melalui UDP. Tunnel Java ke `25565` tidak membawa trafik Bedrock. Untuk akses publik, jalur TCP dan UDP serta alamat/port kandidat ICE yang diumumkan Pumpkin harus bisa dijangkau klien Bedrock; tunnel Bedrock UDP saja tidak cukup.
+
 Setup mengunduh Pumpkin dari rilis terkunci, memeriksa SHA-256 dan membuat `pumpkin-server/pumpkin.toml` bila belum ada. Runtime memerlukan glibc yang kompatibel dengan binary rilis. Saat port game berubah, edit `address` di `[networking.java]` jika konfigurasi lama dipertahankan.
 
 **World bawaan:** repo menyertakan save aktif `pumpkin-server/random-dmmc/`, termasuk dimensi dan data pemain di dalam world. Konfigurasi deploy memilih `random-dmmc`, jadi **Start server** pada clone baru melanjutkan save tersebut. Folder world lokal lainnya, konfigurasi aktif, key, log, dan cache tetap di luar Git.

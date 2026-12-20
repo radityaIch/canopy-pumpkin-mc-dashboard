@@ -22,6 +22,10 @@ if [ ! -e pumpkin.toml ]; then
   ln "$config" pumpkin.toml
   rm "$config"
 else
-  # Update existing deployments without changing Bedrock or the assigned port.
-  sed -i '/^\[networking\.java\]$/,/^\[/s/^online_mode = true$/online_mode = false/' pumpkin.toml
+  # Enable both editions while keeping existing listener addresses.
+  sed -i \
+    -e '/^\[networking\.java\]$/,/^\[/s/^online_mode = true$/online_mode = false/' \
+    -e '/^\[networking\.bedrock\]$/,/^\[/s/^enabled = false$/enabled = true/' \
+    -e '/^\[networking\.bedrock\.nethernet\]$/,/^\[/s/^enabled = false$/enabled = true/' \
+    pumpkin.toml
 fi
