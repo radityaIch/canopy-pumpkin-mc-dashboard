@@ -12,8 +12,17 @@ const ROOT = path.resolve(__dirname, '..', 'pumpkin-server');
 const PUBLIC = path.join(__dirname, 'public');
 const CONFIG = path.join(ROOT, 'pumpkin.toml');
 const MAP_DATA = path.join(ROOT, 'plugins', 'data', 'map-bridge');
-const HOST = '127.0.0.1';
-const PORT = Number(process.env.DASHBOARD_PORT || 4173);
+const HOST = process.env.PORT ? '0.0.0.0' : '127.0.0.1';
+const PORT = Number(process.env.PORT || process.env.DASHBOARD_PORT || 4173);
+const { DASHBOARD_USER: user, DASHBOARD_PASSWORD: password } = process.env;
+if (!user || user.includes(':') || !password) {
+  throw new Error('Set DASHBOARD_USER (without a colon) and DASHBOARD_PASSWORD before starting Canopy.');
+}
+const digest = value => crypto.createHash('sha256').update(value).digest();
+const expectedAuth = digest('Basic ' + Buffer.from(`${user}:${password}`).toString('base64'));
+// Keep admin credentials out of Pumpkin and snapshot subprocess environments.
+delete process.env.DASHBOARD_USER;
+delete process.env.DASHBOARD_PASSWORD;
 const TERRAIN_CACHE = path.join(__dirname, 'cache', 'terrain');
 const ACTIVE_SNAPSHOT_FILE = path.join(TERRAIN_CACHE, 'active.json');
 let child = null;
@@ -151,7 +160,7 @@ function runServer() {
   child = spawn(path.join(ROOT, 'pumpkin'), [], { cwd: ROOT, stdio: ['pipe', 'pipe', 'pipe'] });
   child.stdout.on('data', addLog);
   child.stderr.on('data', addLog);
-  child.on('error', err => addLog(`Could not start server: ${err.message}`));
+  child.on('error', err => { addLog(`Could not start server: ${err.message}`); child = null; });
   child.on('exit', (code, signal) => {
     addLog(`Server stopped (${signal || `exit ${code}`})`);
     child = null;
@@ -166,9 +175,19 @@ function stopServer() {
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${HOST}:${PORT}`);
-  if (req.method !== 'GET' && req.headers.origin && req.headers.origin !== `http://${HOST}:${PORT}`) return send(res, 403, { error: 'Cross-origin request refused' });
+  if (!crypto.timingSafeEqual(expectedAuth, digest(req.headers.authorization || ''))) {
+    res.setHeader('WWW-Authenticate', 'Basic realm="Canopy Admin", charset="UTF-8"');
+    return send(res, 401, { error: 'Admin login required' });
+  }
   try {
+    const url = new URL(req.url, `http://${HOST}:${PORT}`);
+    if (req.method !== 'GET' && req.headers.origin) {
+      const origin = new URL(req.headers.origin);
+      const sameOrigin = process.env.DASHBOARD_ORIGIN
+        ? origin.origin === process.env.DASHBOARD_ORIGIN
+        : ['http:', 'https:'].includes(origin.protocol) && origin.host === req.headers.host;
+      if (!sameOrigin) return send(res, 403, { error: 'Cross-origin request refused' });
+    }
     if (url.pathname === '/api/status' && req.method === 'GET') return send(res, 200, snapshot());
     if (url.pathname === '/api/map' && req.method === 'GET') {
       const installed = fs.existsSync(path.join(ROOT, 'plugins', 'map-bridge.wasm'));
@@ -249,5 +268,9 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => console.log(`Pumpkin dashboard: http://${HOST}:${PORT}`));
-process.on('SIGINT', () => { stopServer(); server.close(() => process.exit(0)); });
-process.on('SIGTERM', () => { stopServer(); server.close(() => process.exit(0)); });
+function shutdown() {
+  server.close();
+  stopServer();
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

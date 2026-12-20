@@ -1,16 +1,16 @@
 # Canopy — Pumpkin dashboard
 
-A local-only web control panel for the Pumpkin test server in `../pumpkin-server`.
+A web control panel for the Pumpkin server in `../pumpkin-server`. See the [deployment guide](../README.md) for Altare and required Basic Auth credentials.
 
 ## Run
 
-From the project root:
+From the project root, with `DASHBOARD_USER` and `DASHBOARD_PASSWORD` set:
 
 ```sh
 node dashboard/server.js
 ```
 
-Open <http://127.0.0.1:4173>. The dashboard binds to loopback only and has no cloud account or external server dependency. Stop the dashboard with Ctrl+C. The **Start server** button launches Pumpkin; **Stop server** asks Pumpkin to save and stop normally.
+Open <http://127.0.0.1:4173> for local use (without `PORT`). Stop the dashboard with Ctrl+C. The **Start server** button launches Pumpkin; **Stop server** asks Pumpkin to save and stop normally.
 
 ## Implemented in this first pass
 

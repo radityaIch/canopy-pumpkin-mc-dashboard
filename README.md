@@ -1,32 +1,28 @@
-# Canopy + Pumpkin di Altare
+# Canopy + Pumpkin di Altare App Hosting
 
-Satu repo untuk dashboard Node.js di `dashboard/` dan Minecraft Java 26.4 di `pumpkin-server/`. Target deploy: [Altare Sandbox](https://docs.altare.gg/sandboxes) Ubuntu 24.04 x86_64. Dashboard menjalankan Pumpkin sebagai proses anak; keduanya memakai disk persisten sandbox yang sama.
+Dashboard Node.js adalah proses utama. Sesudah login, admin bisa menjalankan atau menghentikan Pumpkin (Minecraft Java 26.4) dan memakai konsol. Pumpkin disediakan sebagai binary rilis; tidak perlu build Rust.
 
-## Deploy pertama
+## Form New app
 
-1. Push repo ini ke remote Git yang bisa diakses sandbox. Di Altare Console buat **Sandbox → Ubuntu 24.04** dengan SSH key. Di **Network**, tambahkan satu port TCP untuk Minecraft dan catat nomor alokasinya. Port utama tetap untuk SSH.
-2. Login dengan perintah SSH dari **Overview**. Di sandbox, jalankan (ganti URL repo dan `25565` dengan alokasi TCP tadi):
+Pilih repo GitHub yang **sudah memuat monorepo ini**, lalu isi:
 
-   ```sh
-   apt-get update && apt-get install -y git curl ca-certificates nodejs tmux
-   git clone <URL_REPO> /root/mc-rust-server
-   cd /root/mc-rust-server
-   sh deploy/setup.sh 25565
-   tmux new-session -d -s canopy 'node dashboard/server.js'
-   ```
+| Kolom | Nilai |
+|---|---|
+| Branch / Root directory | `master` / `./` |
+| Runtime | Node.js 22 atau lebih baru, Linux x86_64 |
+| Install command | `npm ci` |
+| Build command | `sh deploy/setup.sh "${MC_PORT:-25565}"` |
+| Start command | `npm start` |
+| Environment variables (wajib) | `DASHBOARD_USER` dan `DASHBOARD_PASSWORD`; simpan password unik sebagai secret |
 
-   Setup mengunduh Pumpkin versi terkunci dan memeriksa SHA-256. Konfigurasi deploy baru mengaktifkan autentikasi Java. Setup ulang mempertahankan konfigurasi lama; jika alokasi berubah, hentikan Pumpkin dan edit `address` di `[networking.java]`.
+Dashboard mendengarkan `0.0.0.0:$PORT` yang diberikan Altare. Buka URL **HTTPS** app, masukkan kredensial Basic Auth saat browser meminta, lalu tekan **Start server**. Tanpa kedua variabel login dashboard menolak start. Semua halaman dan API termasuk konsol memakai login yang sama. Jika proxy mengubah header Host sehingga aksi admin ditolak, isi `DASHBOARD_ORIGIN` dengan origin publik persis (contoh `https://canopy.example.com`, tanpa slash akhir).
 
-3. Di **komputer sendiri**, buka tunnel dengan host dan port SSH dari Overview:
+**Koneksi pemain berbeda dari URL dashboard.** Untuk pemain dari luar, alokasikan port TCP publik terpisah dan set `MC_PORT` saat build sesuai port listener (default `25565`), berbeda dari `$PORT`. Jika plan hanya menyediakan ingress web, dashboard dan tombol start tetap berfungsi, tetapi pemain memerlukan alokasi atau tunnel TCP. Konfigurasi deploy menggunakan Java online mode.
 
-   ```sh
-   ssh -N -L 127.0.0.1:4173:127.0.0.1:4173 -p <PORT_SSH> root@<HOST_SSH>
-   ```
+Setup mengunduh Pumpkin dari rilis terkunci, memeriksa SHA-256 dan membuat `pumpkin-server/pumpkin.toml` bila belum ada. Runtime memerlukan glibc yang kompatibel dengan binary rilis. Saat port game berubah, edit `address` di `[networking.java]` jika konfigurasi lama dipertahankan.
 
-   Buka **http://127.0.0.1:4173**, klik **Start server**, lalu tunggu log siap. Pemain vanilla Java 26.4 masuk lewat **host:port TCP Minecraft** dari Network. Dashboard memberi akses konsol admin, jadi port 4173 hanya didengarkan di loopback.
+**World dan redeploy:** jalankan satu instance saja. World, konfigurasi aktif, data pemain, key, log dan cache tidak ikut Git. Sebelum menyimpan permainan jangka panjang, pastikan storage world dan `pumpkin-server/data/` persisten saat redeploy atau buat backup. Untuk migrasi world lokal, stop Pumpkin, transfer folder `pumpkin-server/random-dmmc/` beserta data yang dibutuhkan sebelum start pertama; tanpa migrasi, Pumpkin membuat world baru.
 
-## World dan update
+## Lokal
 
-Clone baru membuat world saat Pumpkin pertama dijalankan. Untuk melanjutkan world lokal, hentikan Pumpkin di kedua mesin dan transfer folder `pumpkin-server/random-dmmc/` lewat SFTP ke lokasi yang sama **sebelum** start pertama. Untuk world lain, sesuaikan `default_level_name`. Jika perlu, migrasikan juga `pumpkin-server/data/` untuk data server. Jangan mengganti konfigurasi deploy dengan `pumpkin.toml` lokal yang memakai offline mode.
-
-World, data pemain, private key, log, binary Pumpkin, dan cache tidak masuk Git. Plugin aktif berada di `pumpkin-server/plugins/`; WASM di luar folder tersebut hanya disimpan sebagai file. Untuk update, klik **Stop server**, tunggu log berhenti, ambil snapshot sandbox, lalu hentikan dashboard dan jalankan `git pull`. Sesudah restart sandbox atau update, jalankan lagi perintah `tmux` dari root repo dan klik **Start server**.
+Dengan instalasi Pumpkin lokal yang sudah ada, set `DASHBOARD_USER` dan `DASHBOARD_PASSWORD` di environment lalu jalankan `npm start` dari root. Tanpa `PORT`, alamat dashboard adalah `http://127.0.0.1:4173`. Untuk clone baru di Linux x86_64 jalankan build command di atas terlebih dahulu.
