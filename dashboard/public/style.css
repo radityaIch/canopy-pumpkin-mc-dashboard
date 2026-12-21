@@ -4,3 +4,28 @@
 .map-chunk{position:absolute;width:16px;height:16px;transform:translate(-50%,-50%);background:#94b87838;border:1px solid #a4cc8466;border-radius:2px;box-shadow:0 0 8px #8ac16d18}.map-player{position:absolute;z-index:2;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px}.map-player>span{width:22px;height:22px;border:2px solid #dcf9a4;border-radius:50%;display:grid;place-items:center;background:#5c773a;color:#fff;font:700 9px var(--sans);box-shadow:0 0 14px #b4e87a88}.map-player>b{font:9px var(--sans);color:#e9f5dc;background:#17211ddd;border:1px solid #718c5b77;padding:3px 5px;border-radius:4px;text-shadow:0 1px 2px #000}
 .terrain-image{display:none;position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;opacity:.96;pointer-events:none}#map-layer{position:absolute;inset:0;z-index:2;pointer-events:none}.map-center{z-index:3}.map-coord{z-index:4}.map-chunk{display:none}
 #terrain-image[style*="display: block"]~#map-center{display:none!important}
+
+#bluemap-viewer{width:100%;height:clamp(410px,72vh,900px);border:0;display:block;background:#18251f}#bluemap-notice{padding:18px;line-height:1.5}#bluemap-viewer[hidden],#bluemap-notice[hidden],#bluemap-open[hidden]{display:none}
+
+.map-roster {padding:16px; border-bottom:1px solid var(--line)}
+#map-players {display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; color:var(--muted)}
+#map-players button {width:auto; min-height:44px; overflow-wrap:anywhere; text-align:left}
+@media (max-width:720px) {
+  .app-shell {display:block}
+  .sidebar {position:static; width:100%; padding:8px; border:0; border-bottom:1px solid var(--line)}
+  .sidebar .brand, .sidebar .server-switch, .sidebar-bottom {display:none}
+  .sidebar nav {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sidebar .nav-item, .sidebar .nav-item:not(.active) {display:flex; gap:4px; height:auto; min-height:44px; font-size:12px; text-align:center}
+  .sidebar .nav-count, .sidebar .nav-live {display:none}
+  .main {margin:0; width:100%}
+  .page-heading, .welcome-row, .panel-heading, .map-toolbar, .map-footer {flex-wrap:wrap; gap:8px}
+  .panel, .console-layout > *, .world-layout > *, input {min-width:0}
+  .world-layout, .console-layout, .lower-grid {grid-template-columns:minmax(0,1fr)}
+  .term-line, #player-names, #active-world, #version {overflow-wrap:anywhere}
+  .map-footer {font-size:11px}
+  #bluemap-viewer {height:65svh; min-height:300px}
+}
+@media (max-width:400px) {
+  .template-grid {grid-template-columns:1fr}
+  .sidebar .nav-icon {display:none}
+}

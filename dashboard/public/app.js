@@ -13,23 +13,109 @@ async function api(url,options={}){const response=await fetch(url,{...options,he
 function setPage(name){$$('.page').forEach(el=>el.classList.toggle('active',el.id===`page-${name}`));$$('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='map')refreshMap()}
 document.addEventListener('click',e=>{const btn=e.target.closest('[data-page]');if(btn)setPage(btn.dataset.page)});
 function safe(text){const div=document.createElement('div');div.textContent=text;return div.innerHTML}
-function update(data){state=data;
+function update(data){
+  const settingsChanged = !state || JSON.stringify(state.config) !== JSON.stringify(data.config);
+  state=data;
   const java = data.javaVersion || '—';
   $('#version').textContent = `Pumpkin ${data.version || '—'} · Java ${java}`;
   $('#java-label').textContent = `Java · ${java}`;
   $('#java-version').textContent = java;
   $('#java-protocol').textContent = `PROTOCOL ${data.protocol || '—'}`;
-  $('#active-world').textContent=data.world;$('#map-world-name').textContent=data.world;$('#seed-value').textContent=data.seed;$('#online-count').innerHTML=data.running?'0<small> / 1000</small>':'—<small> / 1000</small>';
+  $('#active-world').textContent=data.world;$('#map-world-name').textContent=data.world;$('#seed-value').textContent=data.seed;
+  const capacity = document.createElement('small');
+  capacity.textContent = data.maxPlayers ? ` / ${data.maxPlayers}` : '';
+  $('#online-count').replaceChildren(String(data.online ?? '—'), capacity);
+  const source = !data.running ? 'Server offline' : data.online === null ? 'Waiting for player telemetry' : 'Live player telemetry';
+  $('#online-source').textContent = source;
+  $('#player-names').textContent = data.online === null ? source : data.players.map(p => p.name).join(', ') || 'No players online';
   $('#status-title').textContent=data.running?'Server is running':'Server is offline';$('#status-description').textContent=data.running?`Your Pumpkin world is up. Connect with vanilla Java ${java} at localhost:25565.`:'Start your Pumpkin server when you’re ready to play.';$('#server-toggle').classList.toggle('running',data.running);$('#toggle-icon').textContent=data.running?'■':'▶';$('#toggle-label').textContent=data.running?'Stop server':'Start server';$('.status-symbol').classList.toggle('online',data.running);
   $('#quick-difficulty').textContent=data.config.difficulty;$('#quick-gamemode').textContent=data.config.gamemode;$('#quick-view').textContent=data.config.view_distance;
-  $('#difficulty').value=data.config.difficulty;$('#gamemode').value=data.config.gamemode;$('#hardcore').checked=data.config.hardcore;$('#allow-nether').checked=data.config.allow_nether;$('#allow-end').checked=data.config.allow_end;$('#view-distance').value=data.config.view_distance;$('#view-label').textContent=data.config.view_distance;$('#simulation-distance').value=data.config.simulation_distance;$('#sim-label').textContent=data.config.simulation_distance;
+  if (settingsChanged) {
+    $('#difficulty').value=data.config.difficulty;
+    $('#gamemode').value=data.config.gamemode;
+    $('#hardcore').checked=data.config.hardcore;
+    $('#allow-nether').checked=data.config.allow_nether;
+    $('#allow-end').checked=data.config.allow_end;
+    $('#view-distance').value=data.config.view_distance;
+    $('#view-label').textContent=data.config.view_distance;
+    $('#simulation-distance').value=data.config.simulation_distance;
+    $('#sim-label').textContent=data.config.simulation_distance;
+  }
   $('#plugin-count').textContent=data.plugins.length;$('#plugins-list').innerHTML=data.plugins.length?data.plugins.map(p=>`<div class="plugin-row"><div class="plugin-file">▧</div><div><b>${safe(p)}</b><small>Local WASM plugin file</small></div></div>`).join(''):'<div class="plugin-empty">No .wasm plugins found in the server plugins folder.</div>';
   $('#console-state').textContent=data.running?'ONLINE':'OFFLINE';$('#console-dot').classList.toggle('online',data.running);$('#command-input').disabled=!data.running;$('#command-input').placeholder=data.running?'Type a server command…':'Start the server to run commands…';$('#command-form button').disabled=!data.running;
   const feed=data.logs.slice(-5).reverse();$('#activity-feed').innerHTML=feed.length?feed.map(line=>`<div class="term-line">${safe(line)}</div>`).join(''):'<div class="empty-activity"><span>◌</span><div><b>Nothing happening yet</b><small>Start the server to see live logs here.</small></div></div>';
   $('#console-output').innerHTML=data.logs.slice(-45).map(line=>`<div class="term-line">${safe(line)}</div>`).join('')||'<div class="term-welcome">Pumpkin console <span>—</span> server output appears here when running.</div>';
 }
 async function refresh(){try{update(await api('/api/status'))}catch(e){toast(e.message,true)}}
-async function refreshMap(){try{const m=await api('/api/map');const badge=$('#map-bridge-status');const layer=$('#map-layer');layer.innerHTML='';if(!m.installed){badge.innerHTML='<i></i> BRIDGE NOT INSTALLED';$('#map-center').style.display='flex';$('#map-message-title').textContent='Connect the live map';$('#map-message-body').innerHTML='Terrain tiles and player markers need the Pumpkin map-bridge plugin.<br>It isn’t installed on this server yet.';return}if(!m.running){badge.innerHTML='<i></i> SERVER OFFLINE';$('#map-center').style.display='flex';$('#map-message-title').textContent='Start Pumpkin to see live data';$('#map-message-body').textContent='The map bridge is installed. Start the server and connect a player to see live positions.';return}if(!m.available){badge.innerHTML='<i></i> WAITING FOR BRIDGE';$('#map-center').style.display='flex';$('#map-message-title').textContent='Waiting for map bridge';$('#map-message-body').textContent='Pumpkin is running. The map bridge is loading or waiting for its data permission.';return}badge.innerHTML='<i></i> LIVE TELEMETRY';$('#map-center').style.display='none';const worlds=m.worlds||[];const world=worlds.find(w=>w.name===$('#map-world-name').textContent)||worlds[0];if(!world){$('#map-center').style.display='flex';$('#map-message-title').textContent='No world data yet';$('#map-message-body').textContent='Join the server to start receiving world telemetry.';return}$('#map-world-name').textContent=world.name;$('#map-dimension').textContent=(world.dimension||'overworld').replace('minecraft:','').toUpperCase();const players=(m.players||[]).filter(p=>p.world===world.name&&p.dimension===world.dimension);const focusX=players.length?Math.floor(players[0].x/16):(world.loaded_chunks?.[0]?.x||0);const focusZ=players.length?Math.floor(players[0].z/16):(world.loaded_chunks?.[0]?.z||0);const scale=18;for(const c of (world.loaded_chunks||[])){const dx=c.x-focusX,dz=c.z-focusZ;if(Math.abs(dx)>14||Math.abs(dz)>10)continue;const tile=document.createElement('i');tile.className='map-chunk';tile.style.left=`calc(50% + ${dx*scale}px)`;tile.style.top=`calc(50% + ${dz*scale}px)`;layer.appendChild(tile)}for(const p of players){const dx=p.x/16-focusX,dz=p.z/16-focusZ;if(Math.abs(dx)>14||Math.abs(dz)>10)continue;const marker=document.createElement('div');marker.className='map-player';marker.style.left=`calc(50% + ${dx*scale}px)`;marker.style.top=`calc(50% + ${dz*scale}px)`;marker.title=`${p.name} · X ${p.x.toFixed(1)} Y ${p.y.toFixed(1)} Z ${p.z.toFixed(1)}`;marker.innerHTML=`<span>${safe(p.name.slice(0,1).toUpperCase())}</span><b>${safe(p.name)}</b>`;layer.appendChild(marker)}if(!players.length&&!(world.loaded_chunks||[]).length){$('#map-center').style.display='flex';$('#map-message-title').textContent='Bridge connected — waiting for a player';$('#map-message-body').textContent='Join your server with Minecraft Java. Loaded chunks and player markers will appear here.'}$('#map-coordinates').textContent=players.length?`X ${Math.round(players[0].x)} · Z ${Math.round(players[0].z)}`:`CHUNKS ${world.loaded_chunks?.length||0} · NO PLAYERS`;$('#map-footer-status').textContent=`${players.length} player${players.length===1?'':'s'} · ${world.loaded_chunks?.length||0} loaded chunks · local only`}catch(e){console.warn('Map bridge:',e.message)}}
+function updateMapPlayers(data, frame, link) {
+  const list = $('#map-players');
+  const players = data.players.filter(p => p.world === data.world && [p.x, p.y, p.z].every(Number.isFinite));
+  const buttons = new Map([...list.querySelectorAll('button')].map(button => [button.dataset.player, button]));
+  if (!players.length) {
+    list.textContent = data.online === null ? 'Positions unavailable' : 'No players in this world';
+    return;
+  }
+  if (!buttons.size) list.replaceChildren();
+  for (const p of players) {
+    const key = p.id || p.uuid || p.name;
+    const button = buttons.get(key) || document.createElement('button');
+    buttons.delete(key);
+    const dimension = String(p.dimension).replace(/^minecraft:/, '');
+    button.dataset.player = key;
+    button.className = 'outline-button';
+    button.textContent = `${p.name} · ${dimension} · ${[p.x, p.y, p.z].map(Math.floor).join(', ')}`;
+    button.disabled = !data.url || !data.dimensions.includes(dimension);
+    button.title = button.disabled ? 'Waiting for terrain in this dimension' : 'Center map';
+    button.onclick = () => {
+      // BlueMap 5.31: map, XYZ, distance, rotation, angle, tilt, orthographic, view mode.
+      const hash = `#${dimension}:${p.x}:${p.y}:${p.z}:80:0:0.8:0:0:perspective`;
+      frame.contentWindow.location.hash = hash;
+      link.href = data.url + hash;
+    };
+    if (!button.parentNode) list.append(button);
+  }
+  for (const button of buttons.values()) button.remove();
+}
+let mapRequestPending = false;
+async function refreshMap() {
+  if (mapRequestPending) return;
+  mapRequestPending = true;
+  const notice = $('#bluemap-notice');
+  try {
+    const data = await api('/api/bluemap');
+    const frame = $('#bluemap-viewer');
+    const link = $('#bluemap-open');
+    $('#map-world-name').textContent = data.world;
+    $('#bluemap-player-status').textContent = !data.running ? 'Server offline' :
+      !data.installed ? 'Player bridge not installed' : data.online === null ? 'Waiting for player data' : data.online + ' online';
+    $('#bluemap-render-status').textContent = data.rendering ? 'Updating terrain…' :
+      data.renderedAt ? 'Rendered ' + new Date(data.renderedAt).toLocaleString() : '';
+    notice.textContent = data.error || (!data.configured ? 'To enable rendering, review bluemap/core.conf and enable the Minecraft asset download.' :
+      !data.url ? (data.rendering ? 'Rendering the first map…' : 'Preparing a saved world snapshot…') : '');
+    notice.hidden = !notice.textContent;
+    link.hidden = frame.hidden = !data.url;
+    if (data.url) {
+      if (frame.dataset.world !== data.world) link.href = data.url;
+      if (frame.dataset.revision !== data.revision || frame.dataset.world !== data.world) {
+        let camera = '';
+        if (frame.dataset.world === data.world) camera = frame.contentWindow?.location.hash || '';
+        frame.src = data.url + '?rev=' + encodeURIComponent(data.revision) + camera;
+        frame.dataset.revision = data.revision;
+        frame.dataset.world = data.world;
+      }
+    } else if (frame.hasAttribute('src')) {
+      frame.removeAttribute('src');
+      delete frame.dataset.revision;
+      delete frame.dataset.world;
+    }
+    updateMapPlayers(data, frame, link);
+  } catch (error) {
+    $('#map-players').textContent = 'Positions unavailable';
+    notice.hidden = false;
+    notice.textContent = error.message;
+  } finally { mapRequestPending = false; }
+}
+
 $('#server-toggle').addEventListener('click',async()=>{try{await api(state?.running?'/api/server/stop':'/api/server/start',{method:'POST'});toast(state?.running?'Stopping server safely…':'Starting Pumpkin…');setTimeout(refresh,500)}catch(e){toast(e.message,true)}});
 $('#view-distance').addEventListener('input',e=>$('#view-label').textContent=e.target.value);$('#simulation-distance').addEventListener('input',e=>$('#sim-label').textContent=e.target.value);
 $('#save-settings').addEventListener('click',async()=>{try{await api('/api/settings',{method:'PUT',body:JSON.stringify({difficulty:$('#difficulty').value,gamemode:$('#gamemode').value,hardcore:$('#hardcore').checked,allow_nether:$('#allow-nether').checked,allow_end:$('#allow-end').checked,view_distance:+$('#view-distance').value,simulation_distance:+$('#simulation-distance').value})});toast('Settings saved. They apply on next startup.');await refresh()}catch(e){toast(e.message,true)}});
@@ -39,7 +125,7 @@ function updatePreview(){const t=templates[selectedTemplate];const message=$('#a
 $('#announcement').addEventListener('input',updatePreview);
 $('#send-announcement').addEventListener('click',async()=>{const text=$('#announcement').value.trim();if(!text)return toast('Write a message first.',true);const t=templates[selectedTemplate];const command=`tellraw @a {"text":"${t.symbol} ${text.replaceAll('\\','\\\\').replaceAll('"','\\"')}","color":"${t.chatColor}"}`;try{await api('/api/command',{method:'POST',body:JSON.stringify({command})});toast('Announcement sent to everyone.')}catch(e){toast(e.message,true)}});
 $('#command-form').addEventListener('submit',async e=>{e.preventDefault();const input=$('#command-input');if(!input.value.trim())return;try{await api('/api/command',{method:'POST',body:JSON.stringify({command:input.value})});input.value='';setTimeout(refresh,200)}catch(err){toast(err.message,true)}});
-async function refreshTerrain(){try{const m=await api('/api/map');const image=$('#terrain-image');if(!m.available){image.style.display='none';image.dataset.key='';return}const world=(m.worlds||[]).find(w=>w.name===$('#map-world-name').textContent);const player=(m.players||[]).find(p=>p.world===$('#map-world-name').textContent);const dimension=(player?.dimension||world?.dimension||'minecraft:overworld').replace('minecraft:','');const bx=player?Math.floor(player.x/16)*16+8:Math.floor((world?.loaded_chunks?.[0]?.x||0)*16+8);const bz=player?Math.floor(player.z/16)*16+8:Math.floor((world?.loaded_chunks?.[0]?.z||0)*16+8);const key=[m.terrain_revision,world?.name,dimension,bx,bz].join('|');if(image.dataset.key===key)return;image.dataset.key=key;image.src=`/api/terrain-map.svg?dimension=${encodeURIComponent(dimension)}&bx=${bx}&bz=${bz}&rev=${encodeURIComponent(m.terrain_revision||'')}`;image.style.display='block'}catch(e){console.warn('Terrain renderer:',e.message)}}
-$('#terrain-image').addEventListener('load',e=>{if(e.currentTarget.naturalWidth>0){e.currentTarget.style.opacity='1';$('#map-center').style.display='none'}});
-setInterval(refresh,1800);setInterval(()=>{if($('#page-map').classList.contains('active')){refreshMap();refreshTerrain();const terrain=$('#terrain-image');if(terrain.complete&&terrain.naturalWidth)$('#map-center').style.display='none'}},1500);refresh();
+setInterval(refresh,1800);
+setInterval(() => { if ($('#page-map').classList.contains('active')) refreshMap(); }, 1500);
+refresh();
 const initialView=new URLSearchParams(location.search).get('view');if(initialView&&$(`#page-${initialView}`))setPage(initialView);

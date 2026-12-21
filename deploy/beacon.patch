@@ -1,0 +1,1203 @@
+diff --git a/crates/pumpkin-core/src/block/blocks/beacon.rs b/crates/pumpkin-core/src/block/blocks/beacon.rs
+index a1ee4e7..36d00a3 100644
+--- a/crates/pumpkin-core/src/block/blocks/beacon.rs
++++ b/crates/pumpkin-core/src/block/blocks/beacon.rs
+@@ -1,12 +1,13 @@
+ use std::sync::Arc;
+ use std::sync::Mutex;
+ 
++use crate::block::entities::beacon::BeaconBlockEntity;
+ use pumpkin_data::translation;
+-use pumpkin_inventory::Inventory;
++use pumpkin_inventory::PropertyDelegate;
+ use pumpkin_inventory::beacon_screen_handler::create_beacon_handler;
+ use pumpkin_inventory::player::player_inventory::PlayerInventory;
+ use pumpkin_inventory::screen_handler::{
+-    InventoryPlayer, ScreenHandlerFactory, SharedScreenHandler,
++    InventoryPlayer, ScreenHandler, ScreenHandlerFactory, ScreenProperty, SharedScreenHandler,
+ };
+ use pumpkin_macros::pumpkin_block;
+ use pumpkin_util::text::TextComponent;
+@@ -15,7 +16,7 @@ use crate::block::registry::BlockActionResult;
+ use crate::block::{BlockBehaviour, GetScreenHandlerFactoryArgs, NormalUseArgs};
+ 
+ // Create the factory just like ChestScreenFactory
+-struct BeaconScreenFactory(Arc<dyn Inventory>);
++struct BeaconScreenFactory(Arc<BeaconBlockEntity>);
+ 
+ impl ScreenHandlerFactory for BeaconScreenFactory {
+     fn create_screen_handler(
+@@ -24,7 +25,11 @@ impl ScreenHandlerFactory for BeaconScreenFactory {
+         player_inventory: &Arc<PlayerInventory>,
+         _player: &dyn InventoryPlayer,
+     ) -> Option<SharedScreenHandler> {
+-        let concrete_handler = create_beacon_handler(sync_id, player_inventory, self.0.clone());
++        let mut concrete_handler = create_beacon_handler(sync_id, player_inventory, self.0.clone());
++        let properties: Arc<dyn PropertyDelegate> = self.0.clone();
++        for index in 0..BeaconBlockEntity::NUM_DATA_VALUES {
++            concrete_handler.add_property(ScreenProperty::new(properties.clone(), index as u8));
++        }
+         let concrete_arc = Arc::new(Mutex::new(concrete_handler));
+ 
+         Some(concrete_arc as SharedScreenHandler)
+@@ -70,7 +75,7 @@ impl BlockBehaviour for BeaconBlock {
+         args: GetScreenHandlerFactoryArgs<'_>,
+     ) -> Option<Box<dyn ScreenHandlerFactory>> {
+         let block_entity = args.world.get_block_entity(args.position)?;
+-        let inventory = block_entity.get_inventory()?;
++        let inventory = Arc::downcast::<BeaconBlockEntity>(block_entity).ok()?;
+         Some(Box::new(BeaconScreenFactory(inventory)))
+     }
+ }
+diff --git a/crates/pumpkin-core/src/block/entities/beacon.rs b/crates/pumpkin-core/src/block/entities/beacon.rs
+index 281d2f9..a3cd95f 100644
+--- a/crates/pumpkin-core/src/block/entities/beacon.rs
++++ b/crates/pumpkin-core/src/block/entities/beacon.rs
+@@ -76,47 +76,26 @@ impl BeaconBlockEntity {
+ 
+     #[must_use]
+     pub const fn is_valid_primary_effect(effect_id: i32, levels: i32) -> bool {
+-        match effect_id {
+-            // Speed (1), Haste (3)
+-            1 | 3 => levels >= 1,
+-            // Resistance (11), Jump Boost (8)
+-            11 | 8 => levels >= 2,
+-            // Strength (5)
+-            5 => levels >= 3,
+-            _ => false,
+-        }
+-    }
+-
+-    #[must_use]
+-    pub const fn is_valid_secondary_effect(
+-        primary_id: i32,
+-        secondary_id: i32,
+-        levels: i32,
+-    ) -> bool {
+-        if secondary_id <= 0 {
+-            return true;
+-        }
+-        if levels < 4 {
+-            return false;
++        if effect_id == StatusEffect::SPEED.id as i32 || effect_id == StatusEffect::HASTE.id as i32
++        {
++            levels >= 1
++        } else if effect_id == StatusEffect::RESISTANCE.id as i32
++            || effect_id == StatusEffect::JUMP_BOOST.id as i32
++        {
++            levels >= 2
++        } else {
++            levels >= 3 && effect_id == StatusEffect::STRENGTH.id as i32
+         }
+-        // Regeneration (10) or identical to primary
+-        secondary_id == 10 || secondary_id == primary_id
+     }
+ 
+-    #[must_use]
+     pub fn validate_effects(primary: Option<i32>, secondary: Option<i32>, levels: i32) -> bool {
+-        let primary_id = primary.unwrap_or(0);
+-        let secondary_id = secondary.unwrap_or(0);
+-
+-        if primary_id > 0 && !Self::is_valid_primary_effect(primary_id, levels) {
+-            return false;
+-        }
+-
+-        if secondary_id > 0 && !Self::is_valid_secondary_effect(primary_id, secondary_id, levels) {
+-            return false;
+-        }
+-
+-        true
++        primary.is_some_and(|id| {
++            Self::is_valid_primary_effect(id, levels)
++                && secondary.is_none_or(|second| {
++                    levels >= 4
++                        && (second == id || second == i32::from(StatusEffect::REGENERATION.id))
++                })
++        })
+     }
+ 
+     pub fn update_base(&self, world: &Arc<World>) -> i32 {
+@@ -166,7 +145,7 @@ impl BeaconBlockEntity {
+         let primary_id = self.primary_effect.load(Ordering::Relaxed);
+         let secondary_id = self.secondary_effect.load(Ordering::Relaxed);
+ 
+-        if primary_id <= 0 {
++        if primary_id < 0 {
+             return;
+         }
+ 
+@@ -233,6 +212,28 @@ impl BeaconBlockEntity {
+     }
+ }
+ 
++impl pumpkin_inventory::PropertyDelegate for BeaconBlockEntity {
++    fn get_property(&self, index: i32) -> i32 {
++        match index {
++            1 | 2 => self.get_data(index as usize) + 1, // Menu uses zero for no effect.
++            _ => self.get_data(index as usize),
++        }
++    }
++
++    fn set_property(&self, index: i32, value: i32) {
++        let raw = if matches!(index, 1 | 2) {
++            value - 1
++        } else {
++            value
++        };
++        self.set_data(index as usize, raw);
++    }
++
++    fn get_properties_size(&self) -> i32 {
++        Self::NUM_DATA_VALUES as i32
++    }
++}
++
+ impl BlockEntity for BeaconBlockEntity {
+     fn resource_location(&self) -> &'static str {
+         Self::ID
+@@ -401,8 +402,8 @@ impl BlockEntity for BeaconBlockEntity {
+         let name = name_guard.as_ref().and_then(|n| n.as_deref());
+         Some(build_beacon_actor(
+             self.position,
+-            self.primary_effect.load(Ordering::Relaxed),
+-            self.secondary_effect.load(Ordering::Relaxed),
++            self.primary_effect.load(Ordering::Relaxed) + 1,
++            self.secondary_effect.load(Ordering::Relaxed) + 1,
+             name,
+         ))
+     }
+diff --git a/crates/pumpkin-core/src/entity/living.rs b/crates/pumpkin-core/src/entity/living.rs
+index 40724b5..ce7f529 100644
+--- a/crates/pumpkin-core/src/entity/living.rs
++++ b/crates/pumpkin-core/src/entity/living.rs
+@@ -5132,6 +5132,17 @@ impl EntityBase for LivingEntity {
+                             .set_stack_in_hand(hand_to_modify, finish_using(item_stack));
+                     }
+ 
++                    // Eating/drinking is predicted by both Java and Bedrock clients.
++                    // Send the authoritative hand contents when consumption completes so
++                    // replaced containers (e.g. milk bottles) and remaining stack counts
++                    // cannot stay stale on the client.
++                    let selected = player.inventory.get_selected_slot() as usize;
++                    player.sync_hand_slot(selected, player.inventory.held_item());
++                    player.sync_hand_slot(
++                        PlayerInventory::OFF_HAND_SLOT,
++                        player.inventory.off_hand_item(),
++                    );
++
+                     if let Some(cooldown) = item.get_use_cooldown() {
+                         let group = cooldown
+                             .cooldown_group
+diff --git a/crates/pumpkin-core/src/entity/player.rs b/crates/pumpkin-core/src/entity/player.rs
+index 7b693cb..e68c84e 100644
+--- a/crates/pumpkin-core/src/entity/player.rs
++++ b/crates/pumpkin-core/src/entity/player.rs
+@@ -950,7 +950,17 @@ impl Player {
+         let mut abilities = Abilities::default();
+         abilities.set_for_gamemode(gamemode);
+ 
+-        let mut bedrock_skin = pumpkin_protocol::bedrock::client::Skin::steve();
++        let mut bedrock_skin = client
++            .bedrock()
++            .and_then(|bedrock| {
++                bedrock
++                    .client_data
++                    .load()
++                    .as_ref()
++                    .as_ref()
++                    .and_then(|data| pumpkin_protocol::bedrock::client::Skin::from_login_data(data))
++            })
++            .unwrap_or_else(pumpkin_protocol::bedrock::client::Skin::steve);
+ 
+         // Standard_Custom is a shared placeholder. Give fallback skins a stable,
+         // per-player identity so Bedrock never sees duplicate skin IDs.
+@@ -8611,7 +8621,10 @@ impl EntityBase for Player {
+     }
+ 
+     fn send_bedrock_spawn_packet(&self, client: &crate::net::bedrock::BedrockClient) {
+-        let (player_list, add_player) = self.bedrock_spawn_packets();
++        // The tab-list entry (with the skin) was already sent when the player became
++        // visible to the world. Sending an `AddPlayer` here is enough; repeating the
++        // `PlayerList` entry for every tracker spawn would duplicate it.
++        let (_, add_player) = self.bedrock_spawn_packets();
+         let main_hand = pumpkin_protocol::bedrock::client::CMobEquipment {
+             target_runtime_id: (self.entity_id() as u64).into(),
+             item: (&self.inventory.held_item()).into(),
+@@ -8628,7 +8641,6 @@ impl EntityBase for Player {
+         };
+         let armor = self.living_entity.bedrock_armor_packet(&[]);
+         for data in [
+-            client.serialize_packet(&player_list),
+             client.serialize_packet(&add_player),
+             client.serialize_packet(&main_hand),
+             client.serialize_packet(&off_hand),
+diff --git a/crates/pumpkin-core/src/item/items/bucket.rs b/crates/pumpkin-core/src/item/items/bucket.rs
+index 2b359a3..02b3ef4 100644
+--- a/crates/pumpkin-core/src/item/items/bucket.rs
++++ b/crates/pumpkin-core/src/item/items/bucket.rs
+@@ -19,6 +19,7 @@ use pumpkin_data::{
+     statistic::StatisticCategory,
+     tag::{self, Taggable},
+ };
++use pumpkin_inventory::player::player_inventory::PlayerInventory;
+ use pumpkin_nbt::compound::NbtCompound;
+ use pumpkin_util::{
+     GameMode, Hand,
+@@ -271,7 +272,12 @@ fn apply_sulfur_cube_content(bucket_stack: &ItemStack, mob: &dyn EntityBase) {
+ fn give_player_bucket_item(player: &Player, hand: Hand, item: &'static Item) {
+     let mut held_stack = player.inventory.get_stack_in_hand(hand);
+     fill_bucket_stack(&mut held_stack, player, item);
+-    player.inventory.set_stack_in_hand(hand, held_stack);
++    player.inventory.set_stack_in_hand(hand, held_stack.clone());
++    let slot = match hand {
++        Hand::Right => player.inventory.get_selected_slot() as usize,
++        Hand::Left => PlayerInventory::OFF_HAND_SLOT,
++    };
++    player.sync_hand_slot(slot, held_stack);
+ }
+ 
+ pub(crate) fn try_pickup_fluid_at(
+@@ -741,7 +747,14 @@ impl ItemBehaviour for FilledBucketItem {
+                 ItemStack::new(1, &Item::BUCKET),
+                 false,
+             );
+-            player.inventory.set_stack_in_hand(hand, updated_stack);
++            player
++                .inventory
++                .set_stack_in_hand(hand, updated_stack.clone());
++            let slot = match hand {
++                Hand::Right => player.inventory.get_selected_slot() as usize,
++                Hand::Left => PlayerInventory::OFF_HAND_SLOT,
++            };
++            player.sync_hand_slot(slot, updated_stack);
+         }
+     }
+ 
+diff --git a/crates/pumpkin-core/src/item/items/fishing_rod.rs b/crates/pumpkin-core/src/item/items/fishing_rod.rs
+index 9021beb..d04a55a 100644
+--- a/crates/pumpkin-core/src/item/items/fishing_rod.rs
++++ b/crates/pumpkin-core/src/item/items/fishing_rod.rs
+@@ -35,6 +35,9 @@ impl ItemBehaviour for FishingRodItem {
+ 
+         if bobber_id == -1 {
+             // Cast
++            // Keep the cast visible to other clients; the bobber spawn alone does not
++            // play the player's fishing-rod hand animation.
++            player.swing_hand(hand, true);
+             world.play_sound_fine(
+                 Sound::EntityFishingBobberThrow,
+                 SoundCategory::Neutral,
+diff --git a/crates/pumpkin-core/src/lib.rs b/crates/pumpkin-core/src/lib.rs
+index 1d4aff9..6639bf5 100644
+--- a/crates/pumpkin-core/src/lib.rs
++++ b/crates/pumpkin-core/src/lib.rs
+@@ -244,11 +244,14 @@ pub async fn serve_java_connection(server: Arc<Server>, mut pending: PendingConn
+                 JavaClient::from_pending(pending, profile.clone(), config.clone());
+             java_client.start_outgoing_packet_task();
+ 
+-            if let Some((player, world)) = server.add_player(
+-                Arc::new(ClientPlatform::Java(java_client)),
+-                profile,
+-                Some(config),
+-            ) {
++            if let Some((player, world)) = server
++                .add_player(
++                    Arc::new(ClientPlatform::Java(java_client)),
++                    profile,
++                    Some(config),
++                )
++                .await
++            {
+                 if let ClientPlatform::Java(client) = player.client.as_ref() {
+                     client.set_player(player.clone());
+                 }
+@@ -750,11 +753,14 @@ impl PumpkinServer {
+                     client.await_tasks().await;
+                 }
+                 PacketHandlerResult::ReadyToPlay(profile, config) => {
+-                    if let Some((player, _world)) = server.add_player(
+-                        Arc::new(ClientPlatform::Bedrock(client.clone())),
+-                        profile,
+-                        Some(config),
+-                    ) {
++                    if let Some((player, _world)) = server
++                        .add_player(
++                            Arc::new(ClientPlatform::Bedrock(client.clone())),
++                            profile,
++                            Some(config),
++                        )
++                        .await
++                    {
+                         client.progress_player_packets(&player).await;
+                         client.close().await;
+                         client.await_tasks().await;
+diff --git a/crates/pumpkin-core/src/net/bedrock/mod.rs b/crates/pumpkin-core/src/net/bedrock/mod.rs
+index 6d6319f..9c7461e 100644
+--- a/crates/pumpkin-core/src/net/bedrock/mod.rs
++++ b/crates/pumpkin-core/src/net/bedrock/mod.rs
+@@ -1423,11 +1423,13 @@ impl BedrockClient {
+                         if self.is_closed() || !self.is_registered_in_parent() {
+                             None
+                         } else {
+-                            server.add_player(
+-                                Arc::new(ClientPlatform::Bedrock(self.clone())),
+-                                profile,
+-                                Some(config),
+-                            )
++                            server
++                                .add_player(
++                                    Arc::new(ClientPlatform::Bedrock(self.clone())),
++                                    profile,
++                                    Some(config),
++                                )
++                                .await
+                         }
+                     }
+                     Err(err) => {
+diff --git a/crates/pumpkin-core/src/net/bedrock/play/item_stack_request.rs b/crates/pumpkin-core/src/net/bedrock/play/item_stack_request.rs
+index ec18722..f0ff5e8 100644
+--- a/crates/pumpkin-core/src/net/bedrock/play/item_stack_request.rs
++++ b/crates/pumpkin-core/src/net/bedrock/play/item_stack_request.rs
+@@ -675,9 +675,9 @@ impl BedrockClient {
+                             }
+                             let levels = beacon_entity.levels.load(Ordering::Relaxed);
+                             let primary_id =
+-                                (primary_effect_id.0 > 0).then_some(primary_effect_id.0);
++                                (primary_effect_id.0 > 0).then(|| primary_effect_id.0 - 1);
+                             let secondary_id =
+-                                (secondary_effect_id.0 > 0).then_some(secondary_effect_id.0);
++                                (secondary_effect_id.0 > 0).then(|| secondary_effect_id.0 - 1);
+ 
+                             if BeaconBlockEntity::validate_effects(primary_id, secondary_id, levels)
+                             {
+diff --git a/crates/pumpkin-core/src/net/bedrock/play/player_auth_input.rs b/crates/pumpkin-core/src/net/bedrock/play/player_auth_input.rs
+index a190748..222ea33 100644
+--- a/crates/pumpkin-core/src/net/bedrock/play/player_auth_input.rs
++++ b/crates/pumpkin-core/src/net/bedrock/play/player_auth_input.rs
+@@ -110,6 +110,39 @@ impl BedrockClient {
+             );
+         }
+ 
++        // Item use can ride inside PlayerAuthInput. Route it through the same
++        // authoritative transaction handler as the standalone InventoryTransaction;
++        // otherwise use actions (food, buckets, rods, etc.) never mutate server state.
++        if let Some(interaction) = packet.item_interaction {
++            use pumpkin_protocol::bedrock::server::inventory_transaction::{
++                HandSlot, SInventoryTransaction, TransactionData, UseItemTransactionData,
++            };
++            self.handle_inventory_action(
++                player,
++                SInventoryTransaction {
++                    legacy_request_id: interaction.legacy_request_id,
++                    legacy_set_item_slots: interaction.legacy_slots,
++                    has_value: true,
++                    actions: interaction.actions,
++                    transaction_type: pumpkin_protocol::codec::var_uint::VarUInt(2),
++                    transaction_data: TransactionData::UseItem(UseItemTransactionData {
++                        action_type: interaction.transaction.action_type,
++                        trigger_type: interaction.transaction.trigger_type,
++                        block_position: interaction.transaction.block_position,
++                        block_face: interaction.transaction.block_face,
++                        hot_bar_slot: interaction.transaction.hot_bar_slot,
++                        hand: HandSlot::Mainhand,
++                        item_in_hand: interaction.transaction.item_in_hand,
++                        player_position: interaction.transaction.player_position,
++                        click_position: interaction.transaction.click_position,
++                        block_runtime_id: interaction.transaction.block_runtime_id,
++                        client_prediction: interaction.transaction.client_prediction,
++                        client_cooldown_state: interaction.transaction.client_cooldown_state,
++                    }),
++                },
++            );
++        }
++
+         // Inventory moves can ride inside the input packet, like the standalone request
+         if let Some(request) = packet.item_stack_request {
+             self.handle_item_stack_request(
+diff --git a/crates/pumpkin-core/src/server/mod.rs b/crates/pumpkin-core/src/server/mod.rs
+index 5218e50..07ff0dd 100644
+--- a/crates/pumpkin-core/src/server/mod.rs
++++ b/crates/pumpkin-core/src/server/mod.rs
+@@ -823,7 +823,7 @@ impl Server {
+         Some((self.get_world_from_dimension(dimension), Some(data)))
+     }
+ 
+-    pub fn add_player(
++    pub async fn add_player(
+         self: &Arc<Self>,
+         client: Arc<ClientPlatform>,
+         profile: GameProfile,
+@@ -856,18 +856,6 @@ impl Server {
+         let player = Arc::new(player);
+         // Joining already sends play packets, which must reach `PacketSentEvent` for translation.
+         player.client.set_player(player.clone());
+-        let player_clone = player.clone();
+-        self.spawn_task(async move {
+-            let properties = player_clone.gameprofile.properties.load().clone();
+-            if let Some(mut skin) = Player::fetch_skin(&properties).await {
+-                if skin.skin_id == "Standard_Custom" {
+-                    let skin_id = format!("pumpkin:{}", player_clone.gameprofile.id);
+-                    skin.skin_id.clone_from(&skin_id);
+-                    skin.full_id = skin_id;
+-                }
+-                player_clone.bedrock_skin.store(Arc::new(skin));
+-            }
+-        });
+         {
+             let mut advancements = player
+                 .advancements
+@@ -879,10 +867,10 @@ impl Server {
+             advancements.player = Arc::downgrade(&player);
+         };
+ 
+-        self.admit_new_player(player, world, config)
++        self.admit_new_player(player, world, config).await
+     }
+ 
+-    fn admit_new_player(
++    async fn admit_new_player(
+         self: &Arc<Self>,
+         player: Arc<Player>,
+         world: Arc<World>,
+@@ -892,6 +880,16 @@ impl Server {
+             self;
+             &mut PlayerLoginEvent::new(player.clone(), TextComponent::text("You have been kicked from the server"));
+             'after: {
++                // Login plugins have finalized the Java profile. Resolve before admission:
++                // even a simultaneous Bedrock join must see the final skin in PlayerList.
++                if player.client.java().is_some() && self.advanced_config.networking.bedrock.enabled {
++                    let properties = player.gameprofile.properties.load_full();
++                    if let Ok(Some(skin)) = tokio::time::timeout(
++                        Duration::from_secs(4), Player::fetch_skin(&properties),
++                    ).await {
++                        player.bedrock_skin.store(Arc::new(skin));
++                    }
++                }
+                 player.screen_handler_sync_handler.store_player(player.clone());
+                 if !self.admit_player(&world, &player) {
+                     player.kick(DisconnectReason::Shutdown, &TextComponent::text("Server stopped"));
+@@ -1040,7 +1038,9 @@ impl Server {
+             .unwrap_or_else(std::sync::PoisonError::into_inner)
+             .player = Arc::downgrade(&player);
+ 
+-        let Some((player, world)) = self.admit_new_player(player, world.clone(), Some(config))
++        let Some((player, world)) = self
++            .admit_new_player(player, world.clone(), Some(config))
++            .await
+         else {
+             return Err("Simulated player login was cancelled".to_string());
+         };
+diff --git a/crates/pumpkin-inventory/src/beacon_screen_handler.rs b/crates/pumpkin-inventory/src/beacon_screen_handler.rs
+index a7e129e..d960282 100644
+--- a/crates/pumpkin-inventory/src/beacon_screen_handler.rs
++++ b/crates/pumpkin-inventory/src/beacon_screen_handler.rs
+@@ -1,14 +1,40 @@
+ use std::{any::Any, sync::Arc};
+ 
+ use crate::inventory::Inventory;
++use pumpkin_data::tag::{Item as ItemTags, Taggable};
+ use pumpkin_data::{item_stack::ItemStack, screen::WindowType};
+ 
+ use crate::{
+     player::player_inventory::PlayerInventory,
+     screen_handler::{InventoryPlayer, ScreenHandler, ScreenHandlerBehaviour},
+-    slot::NormalSlot,
++    slot::{NormalSlot, Slot},
+ };
+ 
++struct BeaconPaymentSlot(NormalSlot);
++
++impl Slot for BeaconPaymentSlot {
++    fn get_inventory(&self) -> Arc<dyn Inventory> {
++        self.0.get_inventory()
++    }
++    fn get_index(&self) -> usize {
++        self.0.get_index()
++    }
++    fn set_id(&self, index: usize) {
++        self.0.set_id(index);
++    }
++    fn mark_dirty(&self) {
++        self.0.mark_dirty();
++    }
++    fn get_max_item_count(&self) -> u8 {
++        1
++    }
++    fn can_insert(&self, stack: &ItemStack) -> bool {
++        stack
++            .item
++            .has_tag(&ItemTags::MINECRAFT_BEACON_PAYMENT_ITEMS)
++    }
++}
++
+ /// Creates a beacon container screen handler.
+ ///
+ /// Beacons feature a single payment slot and a specialized UI for selecting status effects.
+@@ -43,7 +69,10 @@ impl BeaconScreenHandler {
+         handler.inventory.on_open();
+ 
+         // Add the single payment slot for the beacon (slot 0)
+-        handler.add_slot(Arc::new(NormalSlot::new(handler.inventory.clone(), 0)));
++        handler.add_slot(Arc::new(BeaconPaymentSlot(NormalSlot::new(
++            handler.inventory.clone(),
++            0,
++        ))));
+ 
+         // Add the player's inventory slots (27 slots + 9 hotbar)
+         let player_inventory_arc: Arc<dyn Inventory> = player_inventory.clone();
+diff --git a/crates/pumpkin-protocol/src/bedrock/client/player_list.rs b/crates/pumpkin-protocol/src/bedrock/client/player_list.rs
+index 1cfa0eb..aef2e91 100644
+--- a/crates/pumpkin-protocol/src/bedrock/client/player_list.rs
++++ b/crates/pumpkin-protocol/src/bedrock/client/player_list.rs
+@@ -7,6 +7,8 @@ use std::io::{Error, Write};
+ use uuid::Uuid;
+ 
+ use super::common::BuildPlatform;
++use crate::bedrock::server::ClientData;
++use base64::prelude::*;
+ 
+ const WIDE_SKIN_RESOURCE_PATCH: &[u8] = br#"{"geometry":{"default":"geometry.humanoid.custom"}}"#;
+ const SLIM_SKIN_RESOURCE_PATCH: &[u8] =
+@@ -113,7 +115,169 @@ pub struct Skin {
+     pub profile_hash: String,
+ }
+ 
++fn decode_image(encoded: &str, width: i32, height: i32) -> Option<Vec<u8>> {
++    let len = usize::try_from(width)
++        .ok()?
++        .checked_mul(usize::try_from(height).ok()?)?
++        .checked_mul(4)?;
++    if len == 0 || len > 1024 * 1024 || encoded.len() != len.div_ceil(3) * 4 {
++        return None;
++    }
++    BASE64_STANDARD
++        .decode(encoded)
++        .ok()
++        .filter(|v| v.len() == len)
++}
++
++// A simple classic-model outfit when no usable skin exists. Leave the hat and
++// clothing overlays transparent rather than obscuring the base skin.
++fn default_pixels() -> Vec<u8> {
++    let mut pixels = vec![0; 64 * 64 * 4];
++    for y in 0..64 {
++        for x in 0..64 {
++            let rgb = match (x, y) {
++                (9..=10 | 13..=14, 11) => [52, 62, 70],
++                (11..=12, 14) => [154, 95, 76],
++                (0..=31, 0..=9) => [83, 56, 43],
++                (0..=31, 10..=15) | (40..=55, 23..=31) | (32..=47, 55..=63) => [197, 149, 113],
++                (16..=39, 16..=31) | (40..=55, 16..=22) | (32..=47, 48..=54) => [55, 135, 116],
++                (0..=15, 16..=31) | (16..=31, 48..=63) => [57, 69, 93],
++                _ => continue,
++            };
++            let start = (y * 64 + x) * 4;
++            pixels[start..start + 4].copy_from_slice(&[rgb[0], rgb[1], rgb[2], 255]);
++        }
++    }
++    pixels
++}
++
++// Numeric order used by the 26.70 Bedrock persona-piece codec.
++fn piece_type(name: &str) -> i32 {
++    const TYPES: &[&str] = &[
++        "unknown",
++        "skeleton",
++        "body",
++        "skin",
++        "bottom",
++        "feet",
++        "dress",
++        "top",
++        "high_pants",
++        "hands",
++        "outerwear",
++        "facial_hair",
++        "mouth",
++        "eyes",
++        "hair",
++        "hood",
++        "back",
++        "face_accessory",
++        "head",
++        "legs",
++        "left_leg",
++        "right_leg",
++        "arms",
++        "left_arm",
++        "right_arm",
++        "capes",
++        "classic_skin",
++        "emote",
++        "coco",
++        "unsupported",
++    ];
++    let name = name.strip_prefix("persona_").unwrap_or(name);
++    if name == "hand" {
++        return 9;
++    }
++    TYPES
++        .iter()
++        .position(|t| *t == name)
++        .unwrap_or(TYPES.len() - 1) as i32
++}
++
+ impl Skin {
++    /// Convert a Bedrock connection's own login appearance before it is advertised.
++    pub fn from_login_data(data: &ClientData) -> Option<Self> {
++        let (w, h) = (data.skin_image_width, data.skin_image_height);
++        let pixels = decode_image(&data.skin_data, w, h)?;
++        let mut skin = Self::steve();
++        skin.set_slim(data.arm_size.eq_ignore_ascii_case("slim"));
++        skin.skin_data = pixels;
++        skin.image_width = w as u32;
++        skin.image_height = h as u32;
++        if !data.skin_id.is_empty() {
++            skin.skin_id.clone_from(&data.skin_id);
++        }
++        skin.full_id.clone_from(&skin.skin_id);
++        skin.play_fab_id.clone_from(&data.play_fab_id);
++        // Stock geometry is sufficient for classic skins without embedded models.
++        for (encoded, target) in [
++            (&data.skin_geometry, &mut skin.geometry_data),
++            (&data.skin_resource_patch, &mut skin.resource_patch),
++        ] {
++            if !encoded.is_empty() {
++                let bytes = BASE64_STANDARD.decode(encoded).ok()?;
++                if !serde_json::from_slice::<serde_json::Value>(&bytes)
++                    .ok()?
++                    .is_object()
++                {
++                    return None;
++                }
++                *target = bytes;
++            }
++        }
++        if !data.skin_geometry_version.is_empty() {
++            skin.geometry_data_engine_version =
++                BASE64_STANDARD.decode(&data.skin_geometry_version).ok()?;
++        }
++        skin.animation_data = BASE64_STANDARD.decode(&data.skin_animation_data).ok()?;
++        skin.skin_color.clone_from(&data.skin_colour);
++        skin.is_persona = data.persona_skin;
++        skin.is_premium = data.premium_skin;
++        skin.is_trusted = data.trusted_skin;
++        skin.persona_cape_on_classic = data.cape_on_classic_skin;
++        if !data.cape_data.is_empty() {
++            skin.cape_data = decode_image(
++                &data.cape_data,
++                data.cape_image_width,
++                data.cape_image_height,
++            )?;
++            skin.cape_width = data.cape_image_width as u32;
++            skin.cape_height = data.cape_image_height as u32;
++            skin.cape_id.clone_from(&data.cape_id);
++        }
++        for a in &data.animated_image_data {
++            skin.animations.push(SkinAnimation {
++                image_data: decode_image(&a.image, a.image_width, a.image_height)?,
++                image_width: a.image_width as u32,
++                image_height: a.image_height as u32,
++                animation_type: u32::try_from(a.animation_type).ok()?,
++                frames: a.frames as f32,
++                expression_type: u32::try_from(a.animation_expression).ok()?,
++            });
++        }
++        skin.persona_pieces = data
++            .persona_pieces
++            .iter()
++            .map(|p| PersonaPiece {
++                piece_id: p.piece_id.clone(),
++                piece_type: piece_type(&p.piece_type),
++                pack_id: Uuid::parse_str(&p.pack_id).unwrap_or_default(),
++                is_default: p.is_default,
++                product_id: p.product_id.clone(),
++            })
++            .collect();
++        skin.piece_tint_colors = data
++            .piece_tint_colours
++            .iter()
++            .map(|p| PieceTintColor {
++                piece_type: p.piece_type.clone(),
++                colors: p.colours.each_ref().map(|c| parse_color(c)),
++            })
++            .collect();
++        Some(skin)
++    }
++
+     #[must_use]
+     pub fn steve() -> Self {
+         Self {
+@@ -122,9 +286,7 @@ impl Skin {
+             resource_patch: WIDE_SKIN_RESOURCE_PATCH.to_vec(),
+             image_width: 64,
+             image_height: 64,
+-            // 64 * 64 * 4 = 16384 bytes of raw RGBA data
+-            // Fill with 255 so the skin is visible (solid white) instead of invisible (transparent)
+-            skin_data: vec![255; 16384],
++            skin_data: default_pixels(),
+             animations: Vec::new(),
+             cape_width: 0,
+             cape_height: 0,
+@@ -187,6 +349,7 @@ impl PacketWrite for Skin {
+         self.cape_id.write(writer)?;
+         self.full_id.write(writer)?;
+         u8::from(!self.arm_size.eq_ignore_ascii_case("slim")).write(writer)?;
++        // The Bedrock wire format stores ARGB as a little-endian i32, i.e. bytes [B, G, R, A].
+         parse_color(&self.skin_color).write(writer)?;
+         VarUInt(self.persona_pieces.len() as u32).write(writer)?;
+         for piece in &self.persona_pieces {
+@@ -201,7 +364,7 @@ impl PacketWrite for Skin {
+         self.persona_cape_on_classic.write(writer)?;
+         self.is_primary_user.write(writer)?;
+         self.override_appearance.write(writer)?;
+-        self.is_trusted.to_string().write(writer)?;
++        (if self.is_trusted { "True" } else { "False" }).write(writer)?;
+         self.profile_hash.write(writer)
+     }
+ }
+@@ -245,29 +408,155 @@ pub struct PieceTintColor {
+ 
+ impl PacketWrite for PieceTintColor {
+     fn write<W: Write>(&self, writer: &mut W) -> Result<(), Error> {
+-        let piece_type = if self.piece_type == "persona_hand" {
+-            "hands"
+-        } else {
+-            self.piece_type
+-                .strip_prefix("persona_")
+-                .unwrap_or(&self.piece_type)
++        // Login data uses `persona_*` names, while the v2168+ skin codec expects
++        // Cloudburst's serialized `PersonaPieceType` names.
++        let piece_type = match self.piece_type.as_str() {
++            "persona_hand" => "hands",
++            "persona_facial_hair" => "facialhair",
++            "persona_face_accessory" => "faceaccessory",
++            "persona_left_leg" => "leftleg",
++            "persona_right_leg" => "rightleg",
++            "persona_left_arm" => "leftarm",
++            "persona_right_arm" => "rightarm",
++            "persona_classic_skin" => "classicskin",
++            other => other.strip_prefix("persona_").unwrap_or(other),
+         };
+         piece_type.write(writer)?;
+         for color in self.colors {
++            // See `Skin::write`: wire bytes are [B, G, R, A].
+             color.write(writer)?;
+         }
+         Ok(())
+     }
+ }
+ 
++/// Parses a Bedrock login colour string into the 0xAARRGGBB value sent on the wire.
++///
++/// This matches Cloudburst's `SerializedSkin.getColor()` / `PersonaPieceTintData.getColorsNew()`:
++/// `#0` is transparent, `#RRGGBB` has a zero alpha byte, `#AARRGGBB` preserves its alpha,
++/// and `#RGB` expands to `#RRGGBB`. Invalid strings become transparent.
+ fn parse_color(color: &str) -> i32 {
+-    let value = color.trim_start_matches('#');
+-    u32::from_str_radix(value, 16).unwrap_or_default() as i32
++    let color = color.trim();
++    let hex = color.strip_prefix('#').unwrap_or(color);
++    if hex == "0" {
++        return 0;
++    }
++    if !matches!(hex.len(), 3 | 6 | 8) || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
++        return 0;
++    }
++    let mut value = 0u32;
++    for b in hex.bytes() {
++        let digit = match b {
++            b'0'..=b'9' => b - b'0',
++            b'a'..=b'f' => b - b'a' + 10,
++            b'A'..=b'F' => b - b'A' + 10,
++            _ => return 0,
++        };
++        value = (value << 4) | u32::from(digit);
++    }
++    if hex.len() == 3 {
++        let r = (value >> 8) & 0xf;
++        let g = (value >> 4) & 0xf;
++        let b = value & 0xf;
++        value = (r * 0x11) << 16 | (g * 0x11) << 8 | (b * 0x11);
++    }
++    value as i32
+ }
+ 
+ #[cfg(test)]
+ mod tests {
+-    use super::{DEFAULT_SKIN_GEOMETRY, SLIM_SKIN_RESOURCE_PATCH, Skin, WIDE_SKIN_RESOURCE_PATCH};
++    use super::{
++        DEFAULT_SKIN_GEOMETRY, PieceTintColor, SLIM_SKIN_RESOURCE_PATCH, Skin,
++        WIDE_SKIN_RESOURCE_PATCH, parse_color, piece_type,
++    };
++    use crate::bedrock::server::ClientData;
++    use crate::serial::PacketWrite;
++    use base64::prelude::*;
++    use uuid::Uuid;
++
++    const TEST_PIXELS: [u8; 16] = [
++        220, 25, 35, 255, 30, 75, 210, 15, 90, 180, 45, 200, 15, 190, 160, 255,
++    ];
++    const TEST_PATCH: &[u8] = br#"{"geometry":{"default":"geometry.humanoid.customSlim"}}"#;
++    const TEST_GEOMETRY: &[u8] = br#"{"format_version":"1.12.0","minecraft:geometry":[]}"#;
++
++    fn login_data() -> ClientData {
++        let patch = BASE64_STANDARD.encode(TEST_PATCH);
++        let geometry = BASE64_STANDARD.encode(TEST_GEOMETRY);
++        let geometry_version = BASE64_STANDARD.encode(b"1.26.40");
++        let pixels = BASE64_STANDARD.encode(TEST_PIXELS);
++        let cape = BASE64_STANDARD.encode([1u8, 2, 3, 4, 5, 6, 7, 8]);
++        let animation_image = BASE64_STANDARD.encode([9u8, 8, 7, 6]);
++        let animation_data = BASE64_STANDARD.encode(b"anim-data");
++        let json = format!(
++            r##"{{
++                "ClientRandomId": 42,
++                "DeviceOS": 1,
++                "DeviceId": "device-fixture",
++                "GameVersion": "1.26.70",
++                "LanguageCode": "en_US",
++                "CurrentInputMode": 2,
++                "DefaultInputMode": 1,
++                "UIProfile": 0,
++                "ServerAddress": "127.0.0.1:19132",
++                "MaxViewDistance": 8,
++                "SkinId": "fixture-skin",
++                "SkinData": "{pixels}",
++                "SkinImageWidth": 2,
++                "SkinImageHeight": 2,
++                "SkinResourcePatch": "{patch}",
++                "SkinGeometryData": "{geometry}",
++                "SkinGeometryDataEngineVersion": "{geometry_version}",
++                "SkinAnimationData": "{animation_data}",
++                "SkinColor": "#b37b62",
++                "ArmSize": "slim",
++                "PersonaSkin": true,
++                "PremiumSkin": false,
++                "TrustedSkin": true,
++                "PlayFabId": "playfab-fixture",
++                "CapeData": "{cape}",
++                "CapeId": "cape-fixture",
++                "CapeImageWidth": 1,
++                "CapeImageHeight": 2,
++                "CapeOnClassicSkin": true,
++                "AnimatedImageData": [{{
++                    "Frames": 2.0,
++                    "Image": "{animation_image}",
++                    "ImageHeight": 1,
++                    "ImageWidth": 1,
++                    "Type": 1,
++                    "AnimationExpression": 0
++                }}],
++                "PersonaPieces": [
++                    {{
++                        "PieceId": "piece-coco",
++                        "PieceType": "persona_coco",
++                        "PackId": "00112233-4455-6677-8899-aabbccddeeff",
++                        "IsDefault": true,
++                        "ProductId": ""
++                    }},
++                    {{
++                        "PieceId": "piece-hand",
++                        "PieceType": "persona_hand",
++                        "PackId": "11223344-5566-7788-99aa-bbccddeeff00",
++                        "IsDefault": false,
++                        "ProductId": "product-fixture"
++                    }}
++                ],
++                "PieceTintColors": [
++                    {{
++                        "PieceType": "persona_facial_hair",
++                        "Colors": ["#ff112233", "#0", "#ff778899", "#abc"]
++                    }},
++                    {{
++                        "PieceType": "persona_hand",
++                        "Colors": ["#0", "#0", "#0", "#0"]
++                    }}
++                ]
++            }}"##
++        );
++        serde_json::from_str(&json).expect("valid ClientData fixture")
++    }
+ 
+     #[test]
+     fn fallback_skin_contains_the_geometry_it_references() {
+@@ -279,6 +568,12 @@ mod tests {
+             String::from_utf8_lossy(&skin.geometry_data)
+                 .contains(r#""identifier":"geometry.humanoid.custom""#)
+         );
++        assert_eq!(skin.skin_data.len(), 64 * 64 * 4);
++        assert!(
++            skin.skin_data
++                .chunks_exact(4)
++                .any(|pixel| pixel[3] == 255 && pixel[..3] != [255, 255, 255])
++        );
+         assert!(skin.override_appearance);
+         assert!(skin.is_trusted);
+     }
+@@ -295,4 +590,206 @@ mod tests {
+                 .contains(r#""identifier":"geometry.humanoid.customSlim""#)
+         );
+     }
++
++    #[test]
++    fn parses_login_colours_like_cloudburst() {
++        assert_eq!(parse_color("#b37b62"), 0x00b3_7b62);
++        assert_eq!(parse_color("#ff112233"), 0xff11_2233u32 as i32);
++        assert_eq!(parse_color("#0"), 0);
++        assert_eq!(parse_color("#abc"), 0x00aa_bbcc);
++        assert_eq!(parse_color("  #FF112233  "), 0xff11_2233u32 as i32);
++        for invalid in [
++            "",
++            "#",
++            "#12",
++            "#12345",
++            "#1234567",
++            "#gggggg",
++            "#fffffffff",
++        ] {
++            assert_eq!(parse_color(invalid), 0, "invalid colour {invalid:?}");
++        }
++    }
++
++    #[test]
++    fn skin_writes_colour_as_little_endian_argb() {
++        let mut skin = Skin::steve();
++        skin.skin_data = vec![0; 4];
++        skin.image_width = 1;
++        skin.image_height = 1;
++        skin.skin_color = "#b37b62".to_string();
++
++        let mut bytes = Vec::new();
++        skin.write(&mut bytes).expect("serialize skin");
++
++        let tail = [
++            0, 0, // persona pieces, tint colours
++            1, 0, 0, 0, 1, // premium, persona, cape on classic, primary user, override
++            4, b'T', b'r', b'u', b'e', // trusted
++            0,    // profile hash
++        ];
++        assert!(bytes.ends_with(&tail));
++        let color_start = bytes.len() - tail.len() - 4;
++        assert_eq!(
++            &bytes[color_start..color_start + 4],
++            &[0x62, 0x7b, 0xb3, 0x00]
++        );
++    }
++
++    #[test]
++    fn piece_tints_use_wire_aliases_and_little_endian_argb() {
++        let tint = PieceTintColor {
++            piece_type: "persona_facial_hair".to_string(),
++            colors: [
++                parse_color("#ff112233"),
++                parse_color("#ff445566"),
++                parse_color("#ff778899"),
++                parse_color("#0"),
++            ],
++        };
++        let mut bytes = Vec::new();
++        tint.write(&mut bytes).expect("serialize tint");
++
++        let mut expected = Vec::new();
++        "facialhair".to_string().write(&mut expected).unwrap();
++        for color in [0xff112233u32, 0xff445566, 0xff778899, 0] {
++            expected.extend_from_slice(&(color as i32).to_le_bytes());
++        }
++        assert_eq!(bytes, expected);
++
++        for (login, wire) in [
++            ("persona_hand", "hands"),
++            ("persona_facial_hair", "facialhair"),
++            ("persona_face_accessory", "faceaccessory"),
++            ("persona_left_leg", "leftleg"),
++            ("persona_right_leg", "rightleg"),
++            ("persona_left_arm", "leftarm"),
++            ("persona_right_arm", "rightarm"),
++            ("persona_classic_skin", "classicskin"),
++            ("persona_eyes", "eyes"),
++        ] {
++            let tint = PieceTintColor {
++                piece_type: login.to_string(),
++                colors: [0; 4],
++            };
++            let mut bytes = Vec::new();
++            tint.write(&mut bytes).expect("serialize tint");
++            let mut expected = Vec::new();
++            wire.to_string().write(&mut expected).unwrap();
++            expected.extend_from_slice(&[0; 16]);
++            assert_eq!(bytes, expected, "{login} should serialize as {wire}");
++        }
++    }
++
++    #[test]
++    fn persona_piece_types_follow_codec_ordinals() {
++        assert_eq!(piece_type("persona_unknown"), 0);
++        assert_eq!(piece_type("persona_hand"), 9);
++        assert_eq!(piece_type("persona_facial_hair"), 11);
++        assert_eq!(piece_type("persona_eyes"), 13);
++        assert_eq!(piece_type("persona_classic_skin"), 26);
++        assert_eq!(piece_type("persona_emote"), 27);
++        assert_eq!(piece_type("persona_coco"), 28);
++        assert_eq!(piece_type("persona_unsupported"), 29);
++        assert_eq!(piece_type("persona_unknown_future_piece"), 29);
++    }
++
++    #[test]
++    fn converts_login_skin_data() {
++        let data = login_data();
++        let skin = Skin::from_login_data(&data).expect("convert valid login skin");
++
++        assert_eq!(skin.skin_id, "fixture-skin");
++        assert_eq!(skin.full_id, "fixture-skin");
++        assert_eq!(skin.play_fab_id, "playfab-fixture");
++        assert_eq!(skin.skin_data, TEST_PIXELS);
++        assert_eq!((skin.image_width, skin.image_height), (2, 2));
++        assert_eq!(skin.arm_size, "slim");
++        assert_eq!(skin.resource_patch, TEST_PATCH);
++        assert_eq!(skin.geometry_data, TEST_GEOMETRY);
++        assert_eq!(skin.geometry_data_engine_version, b"1.26.40");
++        assert_eq!(skin.animation_data, b"anim-data");
++        assert_eq!(skin.cape_id, "cape-fixture");
++        assert_eq!(skin.cape_data, [1, 2, 3, 4, 5, 6, 7, 8]);
++        assert_eq!((skin.cape_width, skin.cape_height), (1, 2));
++        assert_eq!(skin.skin_color, "#b37b62");
++        assert!(skin.is_persona);
++        assert!(!skin.is_premium);
++        assert!(skin.is_trusted);
++        assert!(skin.persona_cape_on_classic);
++        assert!(skin.override_appearance);
++
++        assert_eq!(skin.animations.len(), 1);
++        let animation = &skin.animations[0];
++        assert_eq!(animation.image_data, [9, 8, 7, 6]);
++        assert_eq!((animation.image_width, animation.image_height), (1, 1));
++        assert_eq!(animation.animation_type, 1);
++        assert_eq!(animation.frames, 2.0);
++        assert_eq!(animation.expression_type, 0);
++
++        assert_eq!(skin.persona_pieces.len(), 2);
++        assert_eq!(skin.persona_pieces[0].piece_id, "piece-coco");
++        assert_eq!(skin.persona_pieces[0].piece_type, 28);
++        assert_eq!(
++            skin.persona_pieces[0].pack_id,
++            Uuid::parse_str("00112233-4455-6677-8899-aabbccddeeff").unwrap()
++        );
++        assert!(skin.persona_pieces[0].is_default);
++        assert_eq!(skin.persona_pieces[1].piece_type, 9);
++        assert_eq!(skin.persona_pieces[1].product_id, "product-fixture");
++
++        assert_eq!(skin.piece_tint_colors.len(), 2);
++        assert_eq!(skin.piece_tint_colors[0].piece_type, "persona_facial_hair");
++        assert_eq!(
++            skin.piece_tint_colors[0].colors,
++            [0xff11_2233u32 as i32, 0, 0xff77_8899u32 as i32, 0x00aa_bbcc,]
++        );
++        assert_eq!(skin.piece_tint_colors[1].piece_type, "persona_hand");
++    }
++
++    #[test]
++    fn rejects_invalid_login_skin_data() {
++        let data = login_data();
++
++        let mut bad = data.clone();
++        bad.skin_image_width = 0;
++        assert!(Skin::from_login_data(&bad).is_none());
++
++        let mut bad = data.clone();
++        bad.skin_image_height = -1;
++        assert!(Skin::from_login_data(&bad).is_none());
++
++        let mut bad = data.clone();
++        bad.skin_image_width = 1024;
++        bad.skin_image_height = 1024;
++        assert!(Skin::from_login_data(&bad).is_none());
++
++        let mut bad = data.clone();
++        bad.skin_data = BASE64_STANDARD.encode([0u8; 15]);
++        assert!(Skin::from_login_data(&bad).is_none());
++
++        let mut bad = data.clone();
++        bad.skin_resource_patch = BASE64_STANDARD.encode(b"[]");
++        assert!(Skin::from_login_data(&bad).is_none());
++
++        let mut bad = data.clone();
++        bad.skin_geometry = BASE64_STANDARD.encode(b"not json");
++        assert!(Skin::from_login_data(&bad).is_none());
++
++        let mut bad = data.clone();
++        bad.skin_animation_data = "%%%".to_string();
++        assert!(Skin::from_login_data(&bad).is_none());
++
++        let mut bad = data.clone();
++        bad.cape_data = BASE64_STANDARD.encode([0u8; 4]);
++        assert!(Skin::from_login_data(&bad).is_none());
++
++        let mut bad = data.clone();
++        bad.animated_image_data[0].animation_type = -1;
++        assert!(Skin::from_login_data(&bad).is_none());
++
++        let mut bad = data;
++        bad.animated_image_data[0].image_width = 0;
++        assert!(Skin::from_login_data(&bad).is_none());
++    }
+ }
+diff --git a/crates/pumpkin-protocol/src/codec/uuid.rs b/crates/pumpkin-protocol/src/codec/uuid.rs
+index 4f9509c..30edd24 100644
+--- a/crates/pumpkin-protocol/src/codec/uuid.rs
++++ b/crates/pumpkin-protocol/src/codec/uuid.rs
+@@ -6,6 +6,40 @@ use crate::serial::PacketWrite;
+ 
+ impl PacketWrite for Uuid {
+     fn write<W: Write>(&self, writer: &mut W) -> Result<(), Error> {
+-        writer.write_all(self.as_bytes())
++        // Bedrock UUIDs are two little-endian longs (MSB then LSB), unlike the
++        // big-endian RFC 4122 byte order used by `Uuid::as_bytes()`.
++        let (most_significant, least_significant) = self.as_u64_pair();
++        writer.write_all(&most_significant.to_le_bytes())?;
++        writer.write_all(&least_significant.to_le_bytes())
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::serial::PacketRead;
++
++    #[test]
++    fn writes_bedrock_uuid_as_little_endian_halves() {
++        let uuid = Uuid::parse_str("00112233-4455-6677-8899-aabbccddeeff").unwrap();
++        let mut bytes = Vec::new();
++        uuid.write(&mut bytes).unwrap();
++        assert_eq!(
++            bytes,
++            [
++                0x77, 0x66, 0x55, 0x44, 0x33, 0x22, 0x11, 0x00, 0xff, 0xee, 0xdd, 0xcc, 0xbb, 0xaa,
++                0x99, 0x88,
++            ]
++        );
++    }
++
++    #[test]
++    fn reads_bedrock_uuid_from_little_endian_halves() {
++        let uuid = Uuid::parse_str("00112233-4455-6677-8899-aabbccddeeff").unwrap();
++        let bytes = [
++            0x77, 0x66, 0x55, 0x44, 0x33, 0x22, 0x11, 0x00, 0xff, 0xee, 0xdd, 0xcc, 0xbb, 0xaa,
++            0x99, 0x88,
++        ];
++        assert_eq!(Uuid::read(&mut &bytes[..]).unwrap(), uuid);
+     }
+ }
+diff --git a/crates/pumpkin-protocol/src/serial/deserializer.rs b/crates/pumpkin-protocol/src/serial/deserializer.rs
+index 8bdd87e..ca75a34 100644
+--- a/crates/pumpkin-protocol/src/serial/deserializer.rs
++++ b/crates/pumpkin-protocol/src/serial/deserializer.rs
+@@ -247,6 +247,9 @@ impl PacketRead for Uuid {
+     fn read<R: Read>(reader: &mut R) -> Result<Self, Error> {
+         let mut bytes = [0; 16];
+         reader.read_exact(&mut bytes)?;
++        // Bedrock UUIDs encode each 64-bit half in little-endian order.
++        bytes[..8].reverse();
++        bytes[8..].reverse();
+         Ok(Self::from_bytes(bytes))
+     }
+ }

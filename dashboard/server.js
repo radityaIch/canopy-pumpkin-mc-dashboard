@@ -6,12 +6,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const crypto = require('node:crypto');
+const blueMap = require('./bluemap');
+const { worldStamp } = require('./snapshot-world');
 const { svgMap } = require('./terrain');
 
 const ROOT = path.resolve(__dirname, '..', 'pumpkin-server');
 const PUBLIC = path.join(__dirname, 'public');
 const CONFIG = path.join(ROOT, 'pumpkin.toml');
 const MAP_DATA = path.join(ROOT, 'plugins', 'data', 'map-bridge');
+function pumpkinBinary() {
+  const patched = path.join(ROOT, 'pumpkin-beacon');
+  return fs.existsSync(patched) ? patched : path.join(ROOT, 'pumpkin');
+}
 const HOST = process.env.PORT ? '0.0.0.0' : '127.0.0.1';
 const PORT = Number(process.env.PORT || process.env.DASHBOARD_PORT || 4173);
 const publicOrigin = process.env.DASHBOARD_ORIGIN ? new URL(process.env.DASHBOARD_ORIGIN).origin : null;
@@ -51,6 +57,10 @@ let output = [];
 let activeSnapshot = null;
 let snapshotProcess = null;
 let lastSnapshotAttempt = 0;
+let snapshotFailure = null;
+let nextStampCheck = 0;
+let checkedWorld = '';
+let lastBridgeRequest = 0;
 function isManagedSnapshot(dir) {
   const resolved = path.resolve(dir || '');
   return path.dirname(resolved) === TERRAIN_CACHE && path.basename(resolved).startsWith('snapshot-');
@@ -117,11 +127,13 @@ function snapshot() {
       protocol = build[2];
     }
   } catch {}
+  const live = bridgeData();
   return {
     running: isRunning(), version, javaVersion, protocol,
     world: scalar(doc, '', 'default_level_name'), seed: scalar(doc, '', 'seed'),
     motd: scalar(doc, 'networking.java', 'motd'),
-    players: [], logs: output.slice(-120),
+    players: live.players, online: live.available ? live.players.length : null,
+    maxPlayers: Number(scalar(doc, 'networking.java', 'max_players')) || null, logs: output.slice(-120),
     config: {
       difficulty: scalar(doc, '', 'default_difficulty'), gamemode: scalar(doc, '', 'default_gamemode'),
       hardcore: scalar(doc, '', 'hardcore') === 'true', allow_nether: scalar(doc, '', 'allow_nether') === 'true',
@@ -131,40 +143,43 @@ function snapshot() {
     plugins: fs.readdirSync(path.join(ROOT, 'plugins')).filter(name => name.endsWith('.wasm')),
   };
 }
-function worldStamp(worldPath) {
-  const entries = [];
-  const dimensions = path.join(worldPath, 'dimensions', 'minecraft');
-  for (const dimension of ['overworld', 'the_nether', 'the_end']) {
-    for (const folder of ['region', 'entities']) {
-      const dir = path.join(dimensions, dimension, folder);
-      let files; try { files = fs.readdirSync(dir); } catch { continue; }
-      for (const name of files.sort()) {
-        if (!/\.pump$|\.mca$|\.linear$/.test(name)) continue;
-        try { const s = fs.statSync(path.join(dir, name)); entries.push(`${dimension}/${folder}/${name}:${s.size}:${s.mtimeMs}`); } catch {}
-      }
-    }
-  }
-  return crypto.createHash('sha1').update(entries.join('\n')).digest('hex');
-}
 function ensureTerrainSnapshot(worldName) {
   if (!/^[a-zA-Z0-9_-]{1,32}$/.test(worldName)) return;
+  if (blueMap.busy() || snapshotProcess) return;
+  if (worldName === checkedWorld && Date.now() < nextStampCheck) return;
+  checkedWorld = worldName;
+  nextStampCheck = Date.now() + 10000;
   const worldPath = path.join(ROOT, worldName);
+  if (!fs.existsSync(path.join(worldPath, 'level.dat'))) {
+    snapshotFailure = { world: worldName, message: 'Waiting for Pumpkin to save the world.' };
+    return;
+  }
   let stamp; try { stamp = worldStamp(worldPath); } catch { return; }
   if (activeSnapshot?.worldName === worldName && activeSnapshot.sourceStamp === stamp) return;
   if (snapshotProcess || Date.now() - lastSnapshotAttempt < 10000) return;
   lastSnapshotAttempt = Date.now();
+  snapshotFailure = null;
   fs.mkdirSync(TERRAIN_CACHE, { recursive: true });
   const id = `snapshot-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
   const rootDir = path.join(TERRAIN_CACHE, id);
   snapshotProcess = spawn(process.execPath, [
-    path.join(__dirname, 'snapshot-world.js'), worldPath, CONFIG, path.join(ROOT, 'pumpkin'), rootDir, worldName, stamp,
+    path.join(__dirname, 'snapshot-world.js'), worldPath, CONFIG, pumpkinBinary(), rootDir, worldName, stamp,
   ], { cwd: ROOT, stdio: 'ignore' });
   const processRef = snapshotProcess;
   processRef.on('error', () => { if (snapshotProcess === processRef) snapshotProcess = null; });
   processRef.on('exit', code => {
     if (snapshotProcess !== processRef) return;
     snapshotProcess = null;
-    if (code !== 0 || !fs.existsSync(path.join(rootDir, 'READY.json'))) return;
+    if (code === 3) {
+      fs.rmSync(rootDir, { recursive: true, force: true });
+      return;
+    }
+    if (code !== 0 || !fs.existsSync(path.join(rootDir, 'READY.json'))) {
+      snapshotFailure = { world: worldName, message: 'Snapshot conversion failed. Check Pumpkin and disk space.' };
+      addLog(snapshotFailure.message);
+      if (isManagedSnapshot(rootDir)) fs.rmSync(rootDir, {force:true, recursive:true});
+      return;
+    }
     const previous = activeSnapshot;
     activeSnapshot = { id, rootDir, worldPath: path.join(rootDir, worldName), worldName, sourceStamp: stamp };
     try { fs.writeFileSync(ACTIVE_SNAPSHOT_FILE, JSON.stringify(activeSnapshot), { mode: 0o600 }); } catch {}
@@ -177,7 +192,7 @@ function runServer() {
   if (isRunning()) return;
   output = [];
   stopping = false;
-  child = spawn(path.join(ROOT, 'pumpkin'), [], { cwd: ROOT, stdio: ['pipe', 'pipe', 'pipe'] });
+  child = spawn(pumpkinBinary(), [], { cwd: ROOT, stdio: ['pipe', 'pipe', 'pipe'] });
   child.stdout.on('data', addLog);
   child.stderr.on('data', addLog);
   child.on('error', err => { addLog(`Could not start server: ${err.message}`); child = null; });
@@ -194,7 +209,49 @@ function stopServer() {
   setTimeout(() => { if (isRunning() && stopping) child.kill('SIGINT'); }, 8000).unref();
 }
 
+function bridgeData() {
+  const installed = fs.existsSync(path.join(ROOT, 'plugins', 'map-bridge.wasm'));
+  const state = { installed, running: isRunning(), available: false, worlds: [], players: [], updated_at_ms: null };
+  if (!installed || !state.running) return state;
+  const now = Date.now();
+  try {
+    if (now - lastBridgeRequest >= 1000) {
+      fs.mkdirSync(MAP_DATA, { recursive: true });
+      const request = { version: 1, request: crypto.randomUUID(), expires_at_ms: now + 5000, refresh_hz: 2 };
+      const tmp = path.join(MAP_DATA, 'request.json.tmp');
+      fs.writeFileSync(tmp, JSON.stringify(request), { mode: 0o600 });
+      fs.renameSync(tmp, path.join(MAP_DATA, 'request.json'));
+      lastBridgeRequest = now;
+    }
+    const live = JSON.parse(fs.readFileSync(path.join(MAP_DATA, 'live.json'), 'utf8'));
+    const age = now - live.updated_at_ms;
+    if (live.version === 1 && live.complete !== false && age >= 0 && age < 5000 && Array.isArray(live.players) && Array.isArray(live.worlds)) {
+      Object.assign(state, { available: true, players: live.players, worlds: live.worlds, updated_at_ms: live.updated_at_ms });
+    }
+  } catch { /* The bridge may not have published its first sample yet. */ }
+  return state;
+}
+
 const server = http.createServer(async (req, res) => {
+  // Only these fixed player resources are public. All admin routes require login.
+  const pathname = req.url.split('?', 1)[0];
+  const packName = 'Canopy-Minimap-26.4.mrpack';
+  const guide = pathname === '/panduan' || pathname === '/panduan/';
+  const download = pathname === `/panduan/${packName}`;
+  if ((guide || download) && (req.method === 'GET' || req.method === 'HEAD')) {
+    try {
+      const file = guide ? path.join(__dirname, 'player-guide.html') : path.join(__dirname, '..', 'client', packName);
+      const body = await fs.promises.readFile(file);
+      if (download) res.setHeader('Content-Disposition', `attachment; filename="${packName}"`);
+      res.writeHead(200, {
+        'Content-Type': guide ? 'text/html; charset=utf-8' : 'application/octet-stream',
+        'Content-Length': body.length, 'X-Content-Type-Options': 'nosniff',
+      });
+      return res.end(req.method === 'HEAD' ? undefined : body);
+    } catch {
+      return send(res, 404, { error: 'Berkas panduan tidak tersedia.' });
+    }
+  }
   if (!crypto.timingSafeEqual(expectedAuth, digest(req.headers.authorization || ''))) {
     res.setHeader('WWW-Authenticate', 'Basic realm="Canopy Admin", charset="UTF-8"');
     return send(res, 401, { error: 'Admin login required' });
@@ -214,17 +271,24 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/status' && req.method === 'GET') return send(res, 200, snapshot());
     if (url.pathname === '/api/map' && req.method === 'GET') {
-      const installed = fs.existsSync(path.join(ROOT, 'plugins', 'map-bridge.wasm'));
-      if (!installed || !isRunning()) return send(res, 200, { installed, running: isRunning(), available: false, worlds: [], players: [] });
-      const worldName = scalar(readConfig(), '', 'default_level_name');
-      ensureTerrainSnapshot(worldName);
-      fs.mkdirSync(MAP_DATA, { recursive: true });
-      const request = { version: 1, request: crypto.randomUUID(), expires_at_ms: Date.now() + 5000, refresh_hz: 2 };
-      fs.writeFileSync(path.join(MAP_DATA, 'request.json'), JSON.stringify(request), { mode: 0o600 });
-      let live = null;
-      try { live = JSON.parse(fs.readFileSync(path.join(MAP_DATA, 'live.json'), 'utf8')); } catch {}
-      const fresh = live && live.version === 1 && Date.now() - live.updated_at_ms < 5000;
-      return send(res, 200, { installed, running: true, available: Boolean(fresh), worlds: fresh ? live.worlds : [], players: fresh ? live.players : [], updated_at_ms: fresh ? live.updated_at_ms : null, terrain_revision: activeSnapshot?.worldName === worldName ? activeSnapshot.id : 'pending' });
+      const world = scalar(readConfig(), '', 'default_level_name');
+      if (isRunning()) ensureTerrainSnapshot(world);
+      return send(res, 200, { ...bridgeData(), terrain_revision: activeSnapshot?.worldName === world ? activeSnapshot.id : 'pending' });
+    }
+    if (url.pathname === '/api/bluemap' && req.method === 'GET') {
+      const world = scalar(readConfig(), '', 'default_level_name');
+      if (blueMap.configured()) {
+        ensureTerrainSnapshot(world);
+        if (!snapshotProcess && activeSnapshot?.worldName === world) blueMap.start(activeSnapshot, addLog);
+      }
+      const live = bridgeData();
+      const map = blueMap.status(world);
+      return send(res, 200, { ...map, world, players: live.players, online: live.available ? live.players.length : null,
+        installed: live.installed, running: live.running,
+        error: map.error || (snapshotFailure?.world === world ? snapshotFailure.message : '') });
+    }
+    if (url.pathname.startsWith('/bluemap/') && req.method === 'GET') {
+      return blueMap.serve(url.pathname, scalar(readConfig(), '', 'default_level_name'), bridgeData, res);
     }
     if (url.pathname === '/api/terrain-map.svg' && req.method === 'GET') {
       const world = scalar(readConfig(), '', 'default_level_name');
@@ -297,6 +361,7 @@ server.listen(PORT, HOST, () => {
 });
 function shutdown() {
   server.close();
+  blueMap.stop();
   tunnel?.kill('SIGTERM');
   stopServer();
 }

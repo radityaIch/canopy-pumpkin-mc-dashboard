@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan pemain · Canopy</title>
+  <style>
+    :root { color-scheme: dark; font: 100%/1.6 system-ui, sans-serif; background: #0b0d12; color: #edf2ed }
+    body { max-width: 42rem; margin: auto; padding: 2rem 1rem 4rem }
+    header { padding: 1rem 0 }
+    header small, a { color: #c8f179 }
+    h1, h2 { line-height: 1.2; margin: 0 0 .7rem }
+    h1 { margin-top: .6rem; font-size: clamp(2rem, 7vw, 3.2rem) }
+    section { padding: 1.25rem; margin: 1rem 0; background: #151922; border-radius: .8rem }
+    ol { padding-left: 1.4rem }
+    li + li { margin-top: .5rem }
+    code { overflow-wrap: anywhere; color: #d9edb6 }
+    .download { display: inline-block; padding: .7rem 1rem; background: #c8f179; color: #182112; font-weight: 650; border-radius: .5rem }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <small>CANOPY · JAVA 26.4 &amp; BEDROCK</small>
+      <h1>Panduan pemain</h1>
+      <p>Ikuti bagian untuk edisi yang kamu pakai. Minecraft Java dan Bedrock memakai alamat koneksi, cara mengelola skin, dan dukungan mod yang berbeda.</p>
+    </header>
+    <section>
+      <h2>Masuk dari Java Edition</h2>
+      <ol>
+        <li>Pilih versi <strong>Minecraft Java Edition 26.4</strong>. Versi vanilla bisa bergabung tanpa memasang mod.</li>
+        <li>Buka <strong>Multiplayer → Direct Connection</strong>.</li>
+        <li>Masukkan alamat dan port <strong>Java</strong> yang dibagikan admin, lalu pilih <strong>Join Server</strong>. Jika server memakai alamat seperti <code>nama.playit.gg</code>, masukkan juga port yang diberikan. Jangan pakai alamat website panduan ini untuk koneksi game.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>Masuk dari Bedrock Edition</h2>
+      <ol>
+        <li>Tambahkan server melalui menu <strong>Servers → Add Server</strong> (nama menu bisa sedikit berbeda di perangkatmu).</li>
+        <li>Masukkan alamat dan port <strong>Bedrock</strong> dari admin. Alamat atau tunnel Java tidak otomatis berlaku untuk Bedrock.</li>
+        <li>Jika koneksi gagal, tanyakan alamat dan jalur Bedrock yang aktif kepada admin—jaringan Bedrock memerlukan dukungan UDP/NetherNet, bukan hanya port TCP Java.</li>
+      </ol>
+      <p>Di Bedrock, skin akunmu diatur melalui Character Creator/Profile di Minecraft atau Xbox. Server meneruskan data skin Bedrock kepada pemain lain dan menampilkan skin Java yang valid kepada penonton Bedrock; ini tidak mengubah UUID atau cara login. Plugin <code>/skin</code> hanya mengatur skin pemain Java, dan Xaero’s Minimap/Fabric tidak dapat dipasang pada Bedrock.</p>
+    </section>
+    <section>
+      <h2>Skin pemain Java</h2>
+      <p>Jika profil Java mengirim tekstur skin bertanda tangan, server mempertahankannya. Jika profil tidak membawa tekstur—hal yang umum pada server offline-mode—server mencoba mengambil skin resmi Minecraft sesuai nama pemain. Ini dapat memberi skin akun <em>yang kebetulan memakai nama sama</em>; nama di server offline tidak membuktikan kepemilikan akun dan skin tidak memverifikasi identitas.</p>
+      <p>Untuk memilih skin resmi dari akun Java lain, ketik <code>/skin set &lt;nama-akun&gt;</code> di chat, misalnya <code>/skin set jeb_</code>. Gunakan nama akun Java yang benar. Hanya tekstur yang ditemukan dan ditandatangani oleh layanan resmi Minecraft yang diterima; URL gambar atau skin Bedrock tidak didukung.</p>
+      <p>Pilihan disimpan untuk pemain dan diterapkan saat masuk. Setelah konfirmasi, keluar lalu masuk lagi. Untuk kembali ke perilaku otomatis, ketik <code>/skin clear</code> dan masuk ulang. Jika akun tidak ditemukan atau layanan skin sedang tidak tersedia, pilihan tidak berubah dan skin sebelumnya tetap dipakai.</p>
+      <p><strong>Catatan Bedrock:</strong> plugin ini berjalan pada jalur login Java Pumpkin saja. Server tetap meneruskan skin yang dikirim klien Bedrock ke pemain lain. Plugin <code>/skin</code> tidak mengubah skin Bedrock.</p>
+    </section>
+    <section>
+      <h2>Xaero’s Minimap untuk Java <small>(opsional)</small></h2>
+      <p>Ini mod minimap sisi klien untuk Minecraft Java, bukan plugin server dan tidak mengubah peta pemain lain. Pemain Java vanilla tetap dapat bergabung tanpa memasangnya.</p>
+      <a class="download" href="/panduan/Canopy-Minimap-26.4.mrpack" download>Unduh paket minimap (.mrpack)</a>
+      <ol>
+        <li>Pasang dan buka <strong>Modrinth App</strong> atau <strong>Prism Launcher</strong> di komputer. Paket ini tidak dipasang melalui menu Add-ons pada ponsel atau konsol.</li>
+        <li>Pilih <strong>Import from file / Import instance</strong>, kemudian pilih berkas <code>.mrpack</code> yang baru diunduh. Jangan mengekstrak berkas dan jangan menaruh <code>.mrpack</code> langsung di folder <code>mods</code>.</li>
+        <li>Tunggu launcher mengunduh Fabric Loader, Fabric API, Xaero’s Minimap, dan pustaka yang diperlukan. Jika impor meminta versi game, gunakan <strong>Minecraft 26.4</strong>.</li>
+        <li>Di launcher, atur direktori Java ke runtime <strong>Java 25 atau lebih baru</strong>, lalu jalankan instance <strong>Canopy Minimap 26.4</strong>.</li>
+        <li>Pilih Multiplayer dan sambungkan memakai alamat serta port Java dari admin. Jika minimap atau tombolnya tidak terlihat, cek <strong>Options → Controls → Key Binds</strong>.</li>
+      </ol>
+      <p>Mod opsional ini hanya cocok untuk pemain <strong>Java pada PC</strong>. Ini bukan modifikasi server; pemain lain tidak perlu memasangnya.</p>
+    </section>
+  </main>
+</body>
+</html>

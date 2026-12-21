@@ -24,8 +24,8 @@ Open <http://127.0.0.1:4173> for local use (without `PORT`). Stop the dashboard 
 
 ## Live map
 
-Click **Start server** in Canopy, then open [Live Map](http://127.0.0.1:4173/?view=map). The map is embedded in the dashboard. **Live telemetry** means the bridge has returned fresh world and player data. Player markers appear when players join; terrain appears after Pumpkin saves explored chunks.
+Open [Live map](http://127.0.0.1:4173/?view=map). BlueMap CLI 5.31 renders a saved world copy converted to Anvil; rendering requires Java 25+ (`BLUEMAP_JAVA` can point to its executable). Set `BLUEMAP_CLIENT_JAR` to your local Minecraft Java 26.4 client JAR, or review `bluemap/core.conf` and explicitly accept the Mojang download there. Client assets, converted worlds and tiles stay in `dashboard/cache/` outside Git. The last render remains available offline.
 
-The installed `../pumpkin-server/plugins/map-bridge.wasm` is adapted from Smashed Pumpkin's GPL-3.0-or-later bridge and built for Pumpkin `0.3.0+26.4-26.70` (revision `6f6321a824462476d958f854b29c11bf005e6993`, target `wasm32-wasip3`). It requests only `fs.write.data`. Canopy reads telemetry from the plugin's data directory and renders saved terrain by converting a temporary world copy to Anvil with the matching Pumpkin binary.
+Start Pumpkin via Canopy for live positions. Click a name under **Center on a player** to move the viewer to that dimension and XYZ. Overview, Players and Live map all read the same bridge sample. `—` means offline or no fresh sample; `0` means the bridge reported an empty roster. Centering becomes available when the player's dimension has rendered.
 
-The live online-player count, player inventory inspector, and plugin marketplace are not connected yet. The bridge telemetry reports player locations when the dashboard's map page is open. Always back up worlds before upgrades. This is an early Pumpkin build; test world generation and announcements in-game before relying on them.
+`pumpkin-server/plugins/map-bridge.wasm` targets Pumpkin `0.3.0+26.4-26.70` and requires `fs.write.data`. Sources: [Pumpkin plugin configuration](https://docs.pumpkinmc.org/config/plugins), [world configuration](https://docs.pumpkinmc.org/config/world), [BlueMap 5.31](https://github.com/BlueMap-Minecraft/BlueMap/releases/tag/v5.31).

@@ -7,7 +7,21 @@ case "$port" in ''|*[!0-9]*) echo "Port harus berupa angka" >&2; exit 1;; esac
 [ "$port" -ge 1 ] && [ "$port" -le 65535 ] || { echo "Port di luar rentang" >&2; exit 1; }
 [ "$(uname -sm)" = "Linux x86_64" ] || { echo "Butuh Linux x86_64" >&2; exit 1; }
 
-if [ ! -e pumpkin ]; then
+if [ "${PUMPKIN_BUILD_PATCHED:-0}" = 1 ]; then
+  sh ../deploy/build-pumpkin-beacon.sh
+elif [ -n "${PUMPKIN_BEACON_URL:-}" ]; then
+  : "${PUMPKIN_BEACON_SHA256:?Set the SHA-256 of the patched Pumpkin binary}"
+  tmp=$(mktemp ./pumpkin-beacon.XXXXXX)
+  trap 'rm -f "$tmp"' EXIT
+  curl -fL --retry 3 -o "$tmp" "$PUMPKIN_BEACON_URL"
+  echo "$PUMPKIN_BEACON_SHA256  $tmp" | sha256sum -c -
+  chmod 700 "$tmp"
+  mv "$tmp" pumpkin-beacon
+elif [ "${PUMPKIN_PATCH_REQUIRED:-0}" = 1 ] && [ ! -x pumpkin-beacon ]; then
+  echo "Patched Pumpkin required: set PUMPKIN_BUILD_PATCHED=1 in the Altare build command" >&2
+  exit 1
+fi
+if [ ! -e pumpkin ] && [ ! -x pumpkin-beacon ]; then
   tmp=$(mktemp ./pumpkin.XXXXXX)
   trap 'rm -f "$tmp"' EXIT
   curl -fL --retry 3 -o "$tmp" \
@@ -28,4 +42,14 @@ else
     -e '/^\[networking\.bedrock\]$/,/^\[/s/^enabled = false$/enabled = true/' \
     -e '/^\[networking\.bedrock\.nethernet\]$/,/^\[/s/^enabled = false$/enabled = true/' \
     pumpkin.toml
+fi
+
+# Also provision existing deployments, preserving explicit admin overrides.
+if ! grep -Eq '^[[:space:]]*\[plugins\.overrides\."?canopy-skins"?\][[:space:]]*(#.*)?$' pumpkin.toml; then
+  cat >> pumpkin.toml <<'EOF'
+
+[plugins.overrides.canopy-skins]
+enabled = true
+allowed_permissions = ["fs.write.data", "http.outbound"]
+EOF
 fi
