@@ -11,9 +11,9 @@ Pilih repo GitHub yang **sudah memuat monorepo ini**, lalu isi:
 | Branch / Root directory | `master` / `./` |
 | Runtime | Node.js 22 atau lebih baru, Linux x86_64 |
 | Install command | `npm ci` |
-| Build command | `PUMPKIN_BUILD_PATCHED=1 sh deploy/setup.sh "${MC_PORT:-25565}"` |
+| Build command | `PUMPKIN_PATCH_REQUIRED=1 sh deploy/setup.sh "${MC_PORT:-25565}"` |
 | Start command | `npm start` |
-| Environment variables (wajib) | `DASHBOARD_USER` dan `DASHBOARD_PASSWORD`; simpan password unik sebagai secret |
+| Environment variables (wajib) | `DASHBOARD_USER`, `DASHBOARD_PASSWORD`, dan `PUMPKIN_RELEASE_TOKEN`; simpan semuanya sebagai secret Altare |
 
 Dashboard mendengarkan `0.0.0.0:$PORT` yang diberikan Altare. Buka URL **HTTPS** app, masukkan kredensial Basic Auth saat browser meminta, lalu tekan **Start server**. Tanpa kedua variabel login dashboard menolak start. Semua halaman dan API termasuk konsol memakai login yang sama. Jika proxy mengubah header Host sehingga aksi admin ditolak, isi `DASHBOARD_ORIGIN` dengan origin publik persis (contoh `https://canopy.example.com`, tanpa slash akhir).
 
@@ -22,13 +22,13 @@ Dashboard mendengarkan `0.0.0.0:$PORT` yang diberikan Altare. Buka URL **HTTPS**
 ### Minecraft lewat playit.gg (tanpa alokasi Altare tambahan)
 
 1. Di [playit.gg](https://playit.gg/account/agents), buat agent untuk deployment ini dan ambil **secret key agent**. Simpan di Altare sebagai secret `PLAYIT_SECRET_KEY`.
-2. Ubah **Build command** menjadi `PUMPKIN_BUILD_PATCHED=1 sh deploy/setup.sh "${MC_PORT:-25565}" && sh deploy/install-playit.sh`. Start command tetap `npm start`. Deploy commit yang memuat installer tersebut. Dashboard menjalankan agent pada app Altare yang sama; lihat Logs Altare dan status agent di playit.gg.
+2. Ubah **Build command** menjadi `PUMPKIN_PATCH_REQUIRED=1 sh deploy/setup.sh "${MC_PORT:-25565}" && sh deploy/install-playit.sh`. Start command tetap `npm start`. Deploy commit yang memuat installer tersebut. Dashboard menjalankan agent pada app Altare yang sama; lihat Logs Altare dan status agent di playit.gg.
 3. Buat tunnel **Minecraft Java (TCP)** pada agent itu. Isi **local address** `127.0.0.1` dan **local port** `25565` (atau port Java yang tercetak di log Pumpkin). Jangan pilih port dashboard.
 4. Klik **Start server** di Canopy. Masukkan alamat publik yang diberikan playit.gg ke **Multiplayer → Direct Connection**. Pemain tidak perlu memasang agent.
 
 **Bedrock 1.26.70** juga berjalan saat Pumpkin dimulai. Build ini menggunakan NetherNet di `19132`: signaling melalui TCP dan ICE melalui UDP. Tunnel Java ke `25565` tidak membawa trafik Bedrock. Untuk akses publik, jalur TCP dan UDP serta alamat/port kandidat ICE yang diumumkan Pumpkin harus bisa dijangkau klien Bedrock; tunnel Bedrock UDP saja tidak cukup.
 
-Build command Altare memakai `PUMPKIN_BUILD_PATCHED=1`, sehingga `deploy/setup.sh` membangun binary patched langsung di environment build Altare. Jika Rust belum ada, builder memasangnya secara non-interaktif. Jika `cmake`/compiler C belum ada dan build berjalan sebagai root, script mencoba memasang dependency lewat `apt-get` atau `apk`; jika tidak punya hak itu, build berhenti dengan pesan jelas, bukan diam-diam memakai binary standar. `start.sh` lalu memilih `pumpkin-server/pumpkin-beacon`. Runtime memerlukan glibc yang kompatibel dengan binary. Saat port game berubah, edit `address` di `[networking.java]` jika konfigurasi lama dipertahankan.
+GitHub Actions membangun dan merilis binary patched untuk setiap perubahan patch/build script. Karena repo private, buat fine-grained GitHub Personal Access Token dengan akses **Contents: Read-only** ke repo ini, lalu simpan di Altare sebagai secret `PUMPKIN_RELEASE_TOKEN`. Setelah workflow **Release patched Pumpkin** selesai sukses, Build command Altare `PUMPKIN_PATCH_REQUIRED=1 sh deploy/setup.sh "${MC_PORT:-25565}"` mengunduh binary dari GitHub Release terbaru memakai token itu dan memverifikasi SHA-256 yang dirilis bersamanya. Token hanya dipakai saat download; jangan tulis nilainya ke command atau commit. Altare tidak perlu Rust, CMake, compiler C, maupun secret URL/checksum. Tunggu workflow hijau sebelum memicu redeploy Altare; jika token/release tidak tersedia, build sengaja gagal daripada memakai binary standar. `start.sh` lalu memilih `pumpkin-server/pumpkin-beacon`. Runtime memerlukan glibc yang kompatibel dengan binary.
 
 **World bawaan:** repo menyertakan save aktif `pumpkin-server/random-dmmc/`, termasuk dimensi dan data pemain di dalam world. Konfigurasi deploy memilih `random-dmmc`, jadi **Start server** pada clone baru melanjutkan save tersebut. Folder world lokal lainnya, konfigurasi aktif, key, log, dan cache tetap di luar Git.
 
@@ -53,4 +53,4 @@ Bagikan **`/panduan` pada domain dashboard** ke pemain. Halaman dan unduhan pake
 
 Untuk render 3D, runtime juga memerlukan **Java 25+** dan aset klien Java 26.4. Lihat [konfigurasi BlueMap](dashboard/README.md#live-map). Statistik dan posisi pemain membutuhkan plugin `map-bridge`; render terrain tetap bisa dibuka ketika Pumpkin offline.
 
-Patch lengkap Pumpkin ada di `deploy/beacon.patch`, untuk commit upstream `6f6321a824462476d958f854b29c11bf0050e6993`. Isinya mencakup perbaikan menu beacon, skin Bedrock lintas edisi, serialisasi UUID/skin, serta penggunaan item Bedrock dan sinkronisasi makan/bucket. Binary rilis bawaan tidak memuat patch. Altare membangunnya langsung melalui Build command `PUMPKIN_BUILD_PATCHED=1 sh deploy/setup.sh "${MC_PORT:-25565}"`; script menerapkan patch dari repo ini, memverifikasi commit upstream, lalu membuat `pumpkin-server/pumpkin-beacon`. `start.sh` otomatis memilih binary patched itu saat server dimulai.
+Patch lengkap Pumpkin ada di `deploy/beacon.patch`, untuk commit upstream `6f6321a824462476d958f854b29c11bf0050e6993`. Isinya mencakup perbaikan menu beacon, skin Bedrock lintas edisi, serialisasi UUID/skin, serta penggunaan item Bedrock dan sinkronisasi makan/bucket. GitHub Actions membangunnya dan mengunggah binary beserta checksum ke GitHub Releases; Altare mengambil release terbaru saat build.

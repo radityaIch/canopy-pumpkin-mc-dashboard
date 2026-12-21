@@ -18,8 +18,23 @@ elif [ -n "${PUMPKIN_BEACON_URL:-}" ]; then
   chmod 700 "$tmp"
   mv "$tmp" pumpkin-beacon
 elif [ "${PUMPKIN_PATCH_REQUIRED:-0}" = 1 ] && [ ! -x pumpkin-beacon ]; then
-  echo "Patched Pumpkin required: set PUMPKIN_BUILD_PATCHED=1 in the Altare build command" >&2
-  exit 1
+  : "${PUMPKIN_RELEASE_TOKEN:?Set a read-only GitHub token in Altare as PUMPKIN_RELEASE_TOKEN for the private repository}"
+  tmp=$(mktemp ./pumpkin-beacon.XXXXXX)
+  sum=$(mktemp ./pumpkin-beacon-sha256.XXXXXX)
+  trap 'rm -f "$tmp" "$sum"' EXIT
+  release_url='https://github.com/radityaIch/dashboard/releases/latest/download'
+  curl -fL --retry 3 -H "Authorization: Bearer $PUMPKIN_RELEASE_TOKEN" \
+    -o "$tmp" "$release_url/pumpkin-beacon"
+  curl -fL --retry 3 -H "Authorization: Bearer $PUMPKIN_RELEASE_TOKEN" \
+    -o "$sum" "$release_url/pumpkin-beacon.sha256"
+  expected=$(cat "$sum")
+  case "$expected" in
+    ''|*[!0-9a-fA-F]*) echo "Invalid Pumpkin release SHA-256 file" >&2; exit 1 ;;
+  esac
+  [ "${#expected}" -eq 64 ] || { echo "Invalid Pumpkin release SHA-256 length" >&2; exit 1; }
+  printf '%s  %s\n' "$expected" "$tmp" | sha256sum -c -
+  chmod 700 "$tmp"
+  mv "$tmp" pumpkin-beacon
 fi
 if [ ! -e pumpkin ] && [ ! -x pumpkin-beacon ]; then
   tmp=$(mktemp ./pumpkin.XXXXXX)

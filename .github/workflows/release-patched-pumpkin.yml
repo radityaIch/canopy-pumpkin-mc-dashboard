@@ -1,0 +1,41 @@
+name: Release patched Pumpkin
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - deploy/beacon.patch
+      - deploy/build-pumpkin-beacon.sh
+      - .github/workflows/release-patched-pumpkin.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install native build dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake build-essential pkg-config
+
+      - name: Build patched Pumpkin
+        run: sh deploy/build-pumpkin-beacon.sh
+
+      - name: Write SHA-256
+        run: sha256sum pumpkin-server/pumpkin-beacon | cut -d ' ' -f 1 > pumpkin-server/pumpkin-beacon.sha256
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: canopy-pumpkin-${{ github.run_number }}
+          name: Canopy patched Pumpkin ${{ github.run_number }}
+          make_latest: true
+          files: |
+            pumpkin-server/pumpkin-beacon
+            pumpkin-server/pumpkin-beacon.sha256
+          fail_on_unmatched_files: true
