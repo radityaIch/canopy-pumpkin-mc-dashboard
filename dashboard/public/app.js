@@ -47,6 +47,36 @@ function update(data){
   $('#console-output').innerHTML=data.logs.slice(-45).map(line=>`<div class="term-line">${safe(line)}</div>`).join('')||'<div class="term-welcome">Pumpkin console <span>—</span> server output appears here when running.</div>';
 }
 async function refresh(){try{update(await api('/api/status'))}catch(e){toast(e.message,true)}}
+const terrainView = { x: 0, z: 0, zoom: 1, world: '', dimension: 'overworld', drag: null };
+let terrainReload;
+function loadTerrainMap() {
+  const image = $('#terrain-map-image');
+  image.style.transform = `scale(${terrainView.zoom})`;
+  clearTimeout(terrainReload);
+  terrainReload = setTimeout(() => {
+    image.src = `/api/terrain-map.svg?dimension=${encodeURIComponent(terrainView.dimension)}&bx=${Math.floor(terrainView.x)}&bz=${Math.floor(terrainView.z)}&t=${Date.now()}`;
+    updateTerrainPlayers(window.liveMapPlayers || [], terrainView.world);
+  }, terrainView.drag ? 120 : 0);
+}
+function centerTerrain(x, z, dimension) {
+  terrainView.x = x; terrainView.z = z; terrainView.dimension = dimension;
+  loadTerrainMap();
+}
+function updateTerrainPlayers(players, world) {
+  window.liveMapPlayers = players;
+  const layer = $('#terrain-map-players');
+  layer.replaceChildren();
+  for (const p of players.filter(p => p.world === world && p.dimension?.replace(/^minecraft:/, '') === terrainView.dimension && [p.x, p.z].every(Number.isFinite))) {
+    const marker = document.createElement('button');
+    marker.className = 'terrain-player-marker';
+    marker.title = `${p.name}: ${Math.floor(p.x)}, ${Math.floor(p.z)} — center map`;
+    marker.textContent = p.name;
+    marker.style.left = `${50 + (p.x - terrainView.x) * 0.2 * terrainView.zoom}%`;
+    marker.style.top = `${50 + (p.z - terrainView.z) * 0.476 * terrainView.zoom}%`;
+    marker.onclick = () => centerTerrain(p.x, p.z, terrainView.dimension);
+    layer.append(marker);
+  }
+}
 function updateMapPlayers(data, frame, link) {
   const list = $('#map-players');
   const players = data.players.filter(p => p.world === data.world && [p.x, p.y, p.z].every(Number.isFinite));
@@ -64,13 +94,16 @@ function updateMapPlayers(data, frame, link) {
     button.dataset.player = key;
     button.className = 'outline-button';
     button.textContent = `${p.name} · ${dimension} · ${[p.x, p.y, p.z].map(Math.floor).join(', ')}`;
-    button.disabled = !data.url || !data.dimensions.includes(dimension);
+    button.disabled = !data.url && !data.installed;
     button.title = button.disabled ? 'Waiting for terrain in this dimension' : 'Center map';
     button.onclick = () => {
       // BlueMap 5.31: map, XYZ, distance, rotation, angle, tilt, orthographic, view mode.
-      const hash = `#${dimension}:${p.x}:${p.y}:${p.z}:80:0:0.8:0:0:perspective`;
-      frame.contentWindow.location.hash = hash;
-      link.href = data.url + hash;
+      if (data.url && data.dimensions.includes(dimension)) {
+        const hash = `#${dimension}:${p.x}:${p.y}:${p.z}:80:0:0.8:0:0:perspective`;
+        frame.contentWindow.location.hash = hash;
+        link.href = data.url + hash;
+      }
+      centerTerrain(p.x, p.z, dimension);
     };
     if (!button.parentNode) list.append(button);
   }
@@ -94,6 +127,8 @@ async function refreshMap() {
       !data.url ? (data.rendering ? 'Rendering the first map…' : 'Preparing a saved world snapshot…') : '');
     notice.hidden = !notice.textContent;
     link.hidden = frame.hidden = !data.url;
+    $('#terrain-map').hidden = Boolean(data.url);
+    $('#terrain-map-message').hidden = Boolean(data.url);
     if (data.url) {
       if (frame.dataset.world !== data.world) link.href = data.url;
       if (frame.dataset.revision !== data.revision || frame.dataset.world !== data.world) {
@@ -109,6 +144,12 @@ async function refreshMap() {
       delete frame.dataset.world;
     }
     updateMapPlayers(data, frame, link);
+    if (terrainView.world !== data.world) {
+      terrainView.world = data.world; terrainView.x = 0; terrainView.z = 0;
+      terrainView.dimension = 'overworld'; terrainView.zoom = 1;
+      loadTerrainMap();
+    }
+    updateTerrainPlayers(data.players, data.world);
   } catch (error) {
     $('#map-players').textContent = 'Positions unavailable';
     notice.hidden = false;
@@ -125,6 +166,12 @@ function updatePreview(){const t=templates[selectedTemplate];const message=$('#a
 $('#announcement').addEventListener('input',updatePreview);
 $('#send-announcement').addEventListener('click',async()=>{const text=$('#announcement').value.trim();if(!text)return toast('Write a message first.',true);const t=templates[selectedTemplate];const command=`tellraw @a {"text":"${t.symbol} ${text.replaceAll('\\','\\\\').replaceAll('"','\\"')}","color":"${t.chatColor}"}`;try{await api('/api/command',{method:'POST',body:JSON.stringify({command})});toast('Announcement sent to everyone.')}catch(e){toast(e.message,true)}});
 $('#command-form').addEventListener('submit',async e=>{e.preventDefault();const input=$('#command-input');if(!input.value.trim())return;try{await api('/api/command',{method:'POST',body:JSON.stringify({command:input.value})});input.value='';setTimeout(refresh,200)}catch(err){toast(err.message,true)}});
+$('#terrain-zoom-in').addEventListener('click',()=>{terrainView.zoom=Math.min(5,terrainView.zoom*1.25);loadTerrainMap()});
+$('#terrain-zoom-out').addEventListener('click',()=>{terrainView.zoom=Math.max(.5,terrainView.zoom/1.25);loadTerrainMap()});
+$('#terrain-map').addEventListener('wheel',event=>{event.preventDefault();terrainView.zoom=Math.max(.5,Math.min(5,terrainView.zoom*(event.deltaY<0?1.15:1/1.15)));loadTerrainMap()},{passive:false});
+$('#terrain-map').addEventListener('pointerdown',event=>{if(event.target.closest('.terrain-player-marker'))return;terrainView.drag={x:event.clientX,y:event.clientY,blockX:terrainView.x,blockZ:terrainView.z};event.currentTarget.setPointerCapture(event.pointerId)});
+$('#terrain-map').addEventListener('pointermove',event=>{if(!terrainView.drag)return;const rect=event.currentTarget.getBoundingClientRect();terrainView.x=terrainView.drag.blockX-(event.clientX-terrainView.drag.x)/rect.width*500/terrainView.zoom;terrainView.z=terrainView.drag.blockZ-(event.clientY-terrainView.drag.y)/rect.height*210/terrainView.zoom;loadTerrainMap()});
+$('#terrain-map').addEventListener('pointerup',()=>terrainView.drag=null);
 setInterval(refresh,1800);
 setInterval(() => { if ($('#page-map').classList.contains('active')) refreshMap(); }, 1500);
 refresh();
