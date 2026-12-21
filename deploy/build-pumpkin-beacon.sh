@@ -18,7 +18,19 @@ if ! command -v cargo >/dev/null 2>&1; then
   export PATH
 fi
 if ! command -v cmake >/dev/null 2>&1 || ! command -v cc >/dev/null 2>&1; then
-  echo "Patched Pumpkin build needs cmake and a C compiler in the Altare build image" >&2
+  if [ "$(id -u)" -eq 0 ] && command -v apt-get >/dev/null 2>&1; then
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq
+    apt-get install -y --no-install-recommends build-essential cmake pkg-config
+  elif [ "$(id -u)" -eq 0 ] && command -v apk >/dev/null 2>&1; then
+    apk add --no-cache build-base cmake pkgconf
+  else
+    echo "Patched Pumpkin build needs cmake and a C compiler; Altare must allow installing build-essential and cmake (or provide them in its build image)" >&2
+    exit 1
+  fi
+fi
+if ! command -v cmake >/dev/null 2>&1 || ! command -v cc >/dev/null 2>&1; then
+  echo "Could not install cmake and a C compiler in the Altare build image" >&2
   exit 1
 fi
 build=$(mktemp -d)
